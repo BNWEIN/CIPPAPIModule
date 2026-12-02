@@ -23,6 +23,10 @@
 .PARAMETER TenantID
     Specifies the Azure AD tenant ID used for OAuth authentication.
 
+.PARAMETER LocalDev
+    Targets a local CIPP dev stack, which needs no authentication. No client ID, client
+    secret or tenant ID is required. CIPPAPIUrl defaults to http://localhost:5196.
+
 .PARAMETER SkipVersionCheck
     When specified, bypasses the module update check during initialization. Use this 
     parameter in automated scenarios where version checking should be deferred or skipped.
@@ -37,27 +41,46 @@
 
     This example sets the CIPP API details while skipping the module version check.
 
+.EXAMPLE
+    Set-CIPPAPIDetails -LocalDev
+
+    This example targets a local CIPP dev stack at http://localhost:5196 without authentication.
+
 .NOTES
     After running this function, you can use other CIPPAPIModule functions to interact 
     with the CIPP API. The credentials are stored in the current PowerShell session and 
     will be lost when the session is closed.
 #>
 function Set-CIPPAPIDetails {
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Credentials')]
     param(
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, ParameterSetName = 'Credentials')]
         [string]$CIPPClientID,
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, ParameterSetName = 'Credentials')]
         [String]$CIPPClientSecret,
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, ParameterSetName = 'Credentials')]
+        [Parameter(ParameterSetName = 'LocalDev')]
         [String]$CIPPAPIUrl,
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, ParameterSetName = 'Credentials')]
         [String]$TenantID,
+        [Parameter(Mandatory = $true, ParameterSetName = 'LocalDev')]
+        [switch]$LocalDev,
         [switch]$SkipVersionCheck
     )
-    
+
     if ($SkipVersionCheck.IsPresent -eq $false) {
         Test-CIPPAPIModuleUpdate
+    }
+
+    $script:LocalDev = $LocalDev.IsPresent
+    if ($LocalDev) {
+        Write-Verbose 'Using local CIPP dev stack, no authentication'
+        $script:CIPPAPIUrl = if ($CIPPAPIUrl) { $CIPPAPIUrl } else { 'http://localhost:5196' }
+        # Drop any cached token so a later credentialed call reconnects
+        $script:AuthHeader = @{}
+        $script:ExpiresIn = $null
+        $script:ExpiryDateTime = $null
+        return
     }
 
     Write-Verbose 'Setting CIPP API Keys'
