@@ -37,7 +37,6 @@ function Invoke-CIPPPreFlightCheck {
         $null -eq $Script:CIPPAPIUrl -or 
         $null -eq $Script:TenantID) {
         throw 'Cannot continue: CIPP API information not found. Please run Set-CIPPAPIDetails before connecting to the API.'
-        break
     }
 
     # Check token expiry and refresh if needed

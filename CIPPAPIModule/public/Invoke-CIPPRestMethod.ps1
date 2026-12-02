@@ -59,8 +59,8 @@ function Invoke-CIPPRestMethod {
     try {
         Invoke-CIPPPreFlightCheck
     } catch {
-        Write-Error "$($_.Exception.Message)"
-        break
+        # Rethrow so a failed token request also stops here instead of sending the call unauthenticated
+        throw
     }
 
     $Headers = $script:AuthHeader
