@@ -29,6 +29,9 @@
 function Invoke-CIPPPreFlightCheck {
     [CmdletBinding()]
     param ()
+    # Local dev stack (Set-CIPPAPIDetails -LocalDev) needs no credentials or token
+    if ($script:LocalDev) { return }
+
     if ($null -eq $Script:CIPPClientID -or 
         $null -eq $Script:CIPPClientSecret -or 
         $null -eq $Script:CIPPAPIUrl -or 
