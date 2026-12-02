@@ -1,31 +1,41 @@
-﻿Set-Location -Path $PSScriptRoot
-Set-Location ..
-Set-Location ..
-
-
-$AllCippEndpoints = Get-ChildItem -Path '.\CIPP-API\Modules\CIPPHTTP\Public' -Recurse -Filter 'Invoke-*.ps1' -File
-$AllCippApiModuleEndpoints = Get-ChildItem -Path '.\CIPPAPIModule\CIPPAPIModule\public' -Recurse -File
-
-$IgnoredEndpoints = @(
-    'Invoke-ExecListAppId' # This endpoint is used in the SAM setup and it might be a bad idea to have it in the CIPP API Module
-    'Invoke-ExecSendOrgMessage' # WIP Endpoint
-    'Invoke-ListUserSettings' # Relies on header parameters
-    'Invoke-AddSiteBulk' # Makes no sense to have this in the CIPP API Module, when you can just use the add single site endpoint in a foreach
-    'Invoke-CIPPOffboardingJob' # This endpoint is the endpoint another offboarding endpoint calls, so it should not be in the CIPP API Module
-    'Invoke-ExecDeviceCodeLogon' # Used for SAM setup. Cant even get here as you cant setup the API before you need this.
-    'Invoke-ListSharedMailboxStatistics' # Seems unused
-    'Invoke-ListSharepointSettings' # Seems unused
-    'Invoke-ExecDeviceCodeLogon' # Used for SAM setup. Cant even get here as you cant setup the API before you need this.
-    'Invoke-ListSharedMailboxStatistics' # Seems unused
-    'Invoke-ListSharepointSettings' # Seems unused
-    'Invoke-PublicPhishingCheck' # Moved to clone.cipp.app and is not supposed to be used from here anymore
-    'Invoke-PublicWebhooks' # Yeah no
-    'Invoke-RemoveWebhookAlert' # This feels like a bad idea
-    
+﻿param(
+    # The generated OpenAPI spec in a CyberDrain/CIPP monorepo checkout, by default one cloned next to this repo
+    [string]$OpenApiPath = (Join-Path $PSScriptRoot '..\..\CIPP\backend\Config\openapi.json'),
+    # Only report endpoints that accept one of these HTTP methods, e.g. -Method get
+    [string[]]$Method
 )
 
-# Remove ignored endpoints from AllCippEndpoints
-$AllCippEndpoints = $AllCippEndpoints | Where-Object { $_.BaseName -notin $IgnoredEndpoints }
+if (-not (Test-Path $OpenApiPath)) { throw "openapi.json not found at '$OpenApiPath'. Clone CyberDrain/CIPP next to this repo or pass -OpenApiPath." }
+
+$OpenApi = Get-Content -Path $OpenApiPath -Raw | ConvertFrom-Json -AsHashtable
+$AllCippApiModuleEndpoints = Get-ChildItem -Path (Join-Path $PSScriptRoot '..\CIPPAPIModule\public') -Recurse -File
+
+$IgnoredEndpoints = @(
+    'ExecListAppId' # This endpoint is used in the SAM setup and it might be a bad idea to have it in the CIPP API Module
+    'ExecSendOrgMessage' # WIP Endpoint
+    'ListUserSettings' # Relies on header parameters
+    'AddSiteBulk' # Makes no sense to have this in the CIPP API Module, when you can just use the add single site endpoint in a foreach
+    'CIPPOffboardingJob' # This endpoint is the endpoint another offboarding endpoint calls, so it should not be in the CIPP API Module
+    'ExecDeviceCodeLogon' # Used for SAM setup. Cant even get here as you cant setup the API before you need this.
+    'ListSharedMailboxStatistics' # Seems unused
+    'ListSharepointSettings' # Seems unused
+    'PublicPhishingCheck' # Moved to clone.cipp.app and is not supposed to be used from here anymore
+    'PublicWebhooks' # Yeah no
+    'RemoveWebhookAlert' # This feels like a bad idea
+)
+
+# One entry per /api/<Name> path in the spec, minus the ignored ones
+$AllCippEndpoints = foreach ($Path in $OpenApi.paths.GetEnumerator()) {
+    $Name = $Path.Key -replace '^/api/', ''
+    if ($Name -in $IgnoredEndpoints) { continue }
+    $Methods = @($Path.Value.Keys | Sort-Object)
+    if ($Method -and -not ($Methods | Where-Object { $_ -in $Method })) { continue }
+    [PSCustomObject]@{
+        Name    = $Name
+        Methods = $Methods -join ','
+        Tag     = @($Path.Value.Values)[0].tags -join ','
+    }
+}
 
 # Get the content of all the CIPP API Module endpoints and add them to an object
 $AllCippApiModuleEndpointsContent = foreach ($endpoint in $AllCippApiModuleEndpoints) {
@@ -39,16 +49,16 @@ $AllCippApiModuleEndpointsContent = foreach ($endpoint in $AllCippApiModuleEndpo
 
 # Loop through all the CIPP API endpoints and test if they are present in the CIPP API Module somewhere in the content of $AllCippApiModuleEndpointsContent.Content
 $Results = foreach ($endpoint in $AllCippEndpoints) {
-    $ApiName = $endpoint.BaseName -replace 'Invoke-', ''
+    $ApiName = $endpoint.Name
     $Found = $AllCippApiModuleEndpointsContent | Where-Object { $_.Content -like "*'/api/$($ApiName)'*" }
-    
+
     [PSCustomObject]@{
-        APIEndpoint    = $ApiName
-        Status         = if ($Found) { 'Found' } else { 'Missing' }
-        Location       = if ($Found) { $Found.Name -join ';' } else { 'N/A' }
-        SourceFile     = $endpoint.Name
-        SourceFullPath = $endpoint.FullName
-        TargetFile     = if ($Found) { $Found.FullPath -join ';' } else { 'N/A' }
+        APIEndpoint = $ApiName
+        Methods     = $endpoint.Methods
+        Tag         = $endpoint.Tag
+        Status      = if ($Found) { 'Found' } else { 'Missing' }
+        Location    = if ($Found) { $Found.Name -join ';' } else { 'N/A' }
+        TargetFile  = if ($Found) { $Found.FullPath -join ';' } else { 'N/A' }
     }
 }
 
@@ -87,7 +97,8 @@ Write-Host 'Percentage of Endpoints with a function: ' -NoNewline
 Write-Host "$Percentage%" -ForegroundColor Yellow
 
 # Export to CSV
-$ExportPath = Join-Path $PSScriptRoot "CIPPEndpointsCoverage_$(Get-Date -Format 'yyyyMMdd_HHmmss').csv"
+$ExportDir = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot '..\Output\Coverage')
+$ExportPath = Join-Path $ExportDir.FullName "CIPPEndpointsCoverage_$(Get-Date -Format 'yyyyMMdd_HHmmss').csv"
 $Results | Where-Object { $_.Status -ne 'Found' } | Sort-Object APIEndpoint | Export-Csv -Path $ExportPath -NoTypeInformation
 # $Results | Export-Csv -Path $ExportPath -NoTypeInformation
 
