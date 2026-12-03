@@ -14,8 +14,15 @@
 .PARAMETER IncludeDevices
     The IncludeDevices value sent to the CIPP API.
 
+.PARAMETER UseReportDB
+    When specified, reads the DetectedApps cache in the CIPP report database instead of live Microsoft Graph data. AllTenants always reads the cache. Cached rows leave out the device list (use Get-CIPPDetectedAppDevices per app) and ignore -DeviceID and -IncludeDevices.
+
 .EXAMPLE
     Get-CIPPDetectedApps -DeviceID '<DeviceID>' -CustomerTenantID '<CustomerTenantID>' -IncludeDevices '<IncludeDevices>'
+
+.EXAMPLE
+    Get-CIPPDetectedApps -CustomerTenantID 'contoso.onmicrosoft.com' -UseReportDB
+    Retrieves the cached detected apps for the tenant from the report database.
 #>
 function Get-CIPPDetectedApps {
     [CmdletBinding()]
@@ -27,7 +34,10 @@ function Get-CIPPDetectedApps {
         [string]$CustomerTenantID,
 
         [Parameter(Mandatory = $false)]
-        [switch]$IncludeDevices
+        [switch]$IncludeDevices,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$UseReportDB
 
     )
 
@@ -39,6 +49,7 @@ function Get-CIPPDetectedApps {
         tenantFilter               = $CustomerTenantID
         includeDevices             = $IncludeDevices.IsPresent
     }
+    if ($UseReportDB.IsPresent) { $params.UseReportDB = $true }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

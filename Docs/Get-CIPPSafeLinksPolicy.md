@@ -3,6 +3,7 @@
 This function is used to list the Safe Links policies in the tenant, including unmatched rules and policies.
 ## DESCRIPTION
 Retrieves data from the CIPP API endpoint /api/ListSafeLinksPolicy.
+Get-CIPPSafeLinkFilter is available as a backwards-compatible alias.
 # PARAMETERS
 
 ## **-CustomerTenantID**

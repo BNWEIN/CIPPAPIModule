@@ -6,22 +6,22 @@
     Retrieves data from the CIPP API endpoint /api/ListObjectHistory.
 
 .PARAMETER ObjectID
-    The ObjectID value sent to the CIPP API.
+    The object ID (GUID) of the tenant object to return the change history for.
 
 .PARAMETER ObjectType
-    The ObjectType value sent to the CIPP API.
+    Optional. The type of the object, e.g. 'conditionalAccessPolicy', or an Exchange type ('mailbox', 'sharedMailbox', 'distributionList', 'mailContact') to query the Exchange audit log only. When omitted the type is resolved from the directory.
 
 .PARAMETER CustomerTenantID
     The customer tenant domain or GUID to query.
 
 .PARAMETER Days
-    The Days value sent to the CIPP API.
-
-.PARAMETER ID
-    The ID value sent to the CIPP API.
+    Optional. Number of days of history to return, 1 to 90. Defaults to 30 server-side.
 
 .EXAMPLE
-    Get-CIPPObjectHistory -ObjectID '<ObjectID>' -ObjectType '<ObjectType>' -CustomerTenantID '<CustomerTenantID>' -Days '<Days>' -ID '<ID>'
+    Get-CIPPObjectHistory -ObjectID '<ObjectID>' -CustomerTenantID '<CustomerTenantID>'
+
+.EXAMPLE
+    Get-CIPPObjectHistory -ObjectID '<ObjectID>' -ObjectType 'conditionalAccessPolicy' -CustomerTenantID '<CustomerTenantID>' -Days 7
 #>
 function Get-CIPPObjectHistory {
     [CmdletBinding()]
@@ -36,30 +36,18 @@ function Get-CIPPObjectHistory {
         [string]$CustomerTenantID,
 
         [Parameter(Mandatory = $false)]
-        [int]$Days,
-
-        [Parameter(Mandatory = $false)]
-        [string]$ID
+        [int]$Days
 
     )
 
     Write-Verbose 'Retrieving ListObjectHistory from the CIPP API'
 
     $endpoint = '/api/ListObjectHistory'
-    $params = @{
-        objectId                   = $ObjectID
-        objectType                 = $ObjectType
-        tenantFilter               = $CustomerTenantID
-        days                       = $Days
-        id                         = $ID
-    }
-
-    $body = @{}
-    $body['objectId'] = $ObjectID
-    if ($PSBoundParameters.ContainsKey('ObjectType')) { $body['objectType'] = $ObjectType }
-    $body['tenantFilter'] = $CustomerTenantID
-    if ($PSBoundParameters.ContainsKey('Days')) { $body['days'] = $Days }
-    if ($PSBoundParameters.ContainsKey('ID')) { $body['id'] = $ID }
+    $params = @{}
+    $params['objectId'] = $ObjectID
+    if ($PSBoundParameters.ContainsKey('ObjectType')) { $params['objectType'] = $ObjectType }
+    $params['tenantFilter'] = $CustomerTenantID
+    if ($PSBoundParameters.ContainsKey('Days')) { $params['days'] = $Days }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

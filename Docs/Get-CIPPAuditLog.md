@@ -23,7 +23,7 @@ The end date for filtering logs. Accepts DateTime object.
 
   ## **-RelativeTime**
 > ![Foo](https://img.shields.io/badge/Type-TimeSpan-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
-A timespan object specifying a relative time period to retrieve logs from. Will be converted to format: Xd (days), Xh (hours), or Xm (minutes).
+A timespan object specifying a relative time period to retrieve logs from. Will be converted to format: Xd (days), Xh (hours), or Xm (minutes). Only sent when specified. When given, the backend uses it instead of StartDate/EndDate.
 
  #### EXAMPLE 1
 ```powershell

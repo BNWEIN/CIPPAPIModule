@@ -9,10 +9,13 @@ The Get-CIPPCalendarPerms function retrieves the calendar permissions for a user
 The ID of the customer tenant.
 
 .PARAMETER UserID
-The ID of the user. Optional; omit to retrieve calendar permissions for all mailboxes. Cannot be combined with -UseReportDB (the cached report only covers all mailboxes).
+The ID of the user whose calendar permissions are read live from Exchange Online. Required unless -UseReportDB is used; cannot be combined with it (the cached report only covers all mailboxes).
 
 .PARAMETER UseReportDB
-When specified, retrieves calendar permissions from the CIPP report database cache instead of live Exchange Online data. The backend only serves cached data when no UserID is supplied. Use 'AllTenants' with this switch for cached cross-tenant data.
+Retrieves calendar permissions for all mailboxes from the CIPP report database cache instead of live Exchange Online data. Required unless -UserID is used. Use 'AllTenants' with this switch for cached cross-tenant data.
+
+.PARAMETER ByUser
+Only with -UseReportDB. Pivots the cached report by user (what each user can access) instead of by calendar.
 
 .EXAMPLE
 Get-CIPPCalendarPerms -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -UserID "john.doe@example.com"
@@ -22,29 +25,33 @@ Retrieves the calendar permissions for the user "john.doe@example.com" in the cu
 Get-CIPPCalendarPerms -CustomerTenantID "contoso.onmicrosoft.com" -UseReportDB
 Retrieves the cached calendar permissions report for all mailboxes in the "contoso.onmicrosoft.com" tenant from the report database.
 
+.EXAMPLE
+Get-CIPPCalendarPerms -CustomerTenantID "contoso.onmicrosoft.com" -UseReportDB -ByUser
+Retrieves the cached calendar permissions report for the "contoso.onmicrosoft.com" tenant, grouped by the user holding the permissions.
+
 #>
 
 function Get-CIPPCalendarPerms {
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'User')]
     Param(
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID,
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $true, ParameterSetName = 'User')]
         [string]$UserID,
-        [Parameter(Mandatory = $false)]
-        [switch]$UseReportDB
+        [Parameter(Mandatory = $true, ParameterSetName = 'Report')]
+        [switch]$UseReportDB,
+        [Parameter(Mandatory = $false, ParameterSetName = 'Report')]
+        [switch]$ByUser
     )
-
-    if ($UserID -and $UseReportDB) {
-        throw 'Parameter combination is not valid. -UseReportDB returns the cached report for all mailboxes and cannot be combined with -UserID.'
-    }
 
     Write-Verbose "Getting user calendar permissions for user: $UserID"
     $Endpoint = '/api/listcalendarpermissions'
     $Params = @{
         tenantFilter = $CustomerTenantID
-        userId       = $UserID
-        UseReportDB  = $UseReportDB.IsPresent
     }
+    if ($PSCmdlet.ParameterSetName -eq 'Report' -and -not $UseReportDB) { throw 'Parameter combination is not valid. Provide -UserID or -UseReportDB.' }
+    if ($PSCmdlet.ParameterSetName -eq 'User') { $Params['userId'] = $UserID }
+    if ($UseReportDB.IsPresent) { $Params['UseReportDB'] = $true }
+    if ($ByUser.IsPresent) { $Params['ByUser'] = 'true' }
     Invoke-CIPPRestMethod -Endpoint $Endpoint -Params $Params
 }

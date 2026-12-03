@@ -6,25 +6,47 @@
     Retrieves data from the CIPP API endpoint /api/ListTestResultsTenants.
 
 .PARAMETER Category
-    The Category value sent to the CIPP API.
+    Restrict to a single category (the framework/area name a test belongs to).
 
 .PARAMETER TestType
-    The TestType value sent to the CIPP API.
+    Restrict to a single test type: Identity, Devices or Custom.
 
 .PARAMETER Status
-    The Status value sent to the CIPP API.
+    Narrow the scan to these statuses (comma-separated): Passed, Failed, Investigate, Skipped, Informational and Unlicensed.
 
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
+    One or more tenant domains to report on (comma-separated). Omit, or pass 'AllTenants', to query every tenant you may see.
 
 .PARAMETER Risk
-    The Risk value sent to the CIPP API.
+    Restrict to a single risk level: High, Medium or Low.
 
 .PARAMETER TestID
-    The TestID value sent to the CIPP API.
+    One or more test IDs (comma-separated), e.g. 'CustomScript-<guid>'.
+
+.PARAMETER SummaryOnly
+    Leaves out the large ResultMarkdown/ResultDataJson fields for a lighter read.
+
+.PARAMETER RowStatus
+    Return rows only for these statuses (comma-separated), while still counting every status the filters match.
+
+.PARAMETER IncludeCounts
+    Also return aggregate counts (per status, high-risk failures, distinct tenants). The response becomes { Results, Counts }.
+
+.PARAMETER CountsOnly
+    Return only the aggregate counts with no rows. Implies IncludeCounts.
 
 .EXAMPLE
     Get-CIPPTestResultsTenants -Category '<Category>' -TestType '<TestType>' -Status '<Status>' -CustomerTenantID '<CustomerTenantID>' -Risk '<Risk>' -TestID '<TestID>'
+
+.EXAMPLE
+    Get-CIPPTestResultsTenants -TestID 'CustomScript-<guid>' -SummaryOnly -RowStatus 'Failed' -IncludeCounts
+
+    Returns the failed rows of one test across every tenant you may see, without the large result fields, plus counts for every status.
+
+.EXAMPLE
+    Get-CIPPTestResultsTenants -CustomerTenantID 'contoso.onmicrosoft.com,fabrikam.onmicrosoft.com' -CountsOnly
+
+    Returns only the aggregate counts for two tenants.
 #>
 function Get-CIPPTestResultsTenants {
     [CmdletBinding()]
@@ -38,36 +60,43 @@ function Get-CIPPTestResultsTenants {
         [Parameter(Mandatory = $false)]
         [string]$Status,
 
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $false)]
         [string]$CustomerTenantID,
 
         [Parameter(Mandatory = $false)]
         [string]$Risk,
 
         [Parameter(Mandatory = $false)]
-        [string]$TestID
+        [string]$TestID,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$SummaryOnly,
+
+        [Parameter(Mandatory = $false)]
+        [string]$RowStatus,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$IncludeCounts,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$CountsOnly
 
     )
 
     Write-Verbose 'Retrieving ListTestResultsTenants from the CIPP API'
 
     $endpoint = '/api/ListTestResultsTenants'
-    $params = @{
-        category                   = $Category
-        testType                   = $TestType
-        status                     = $Status
-        tenantFilter               = $CustomerTenantID
-        risk                       = $Risk
-        testId                     = $TestID
-    }
-
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('Category')) { $body['category'] = $Category }
-    if ($PSBoundParameters.ContainsKey('TestType')) { $body['testType'] = $TestType }
-    if ($PSBoundParameters.ContainsKey('Status')) { $body['status'] = $Status }
-    $body['tenantFilter'] = $CustomerTenantID
-    if ($PSBoundParameters.ContainsKey('Risk')) { $body['risk'] = $Risk }
-    if ($PSBoundParameters.ContainsKey('TestID')) { $body['testId'] = $TestID }
+    $params = @{}
+    if ($PSBoundParameters.ContainsKey('Category')) { $params['category'] = $Category }
+    if ($PSBoundParameters.ContainsKey('TestType')) { $params['testType'] = $TestType }
+    if ($PSBoundParameters.ContainsKey('Status')) { $params['status'] = $Status }
+    if ($PSBoundParameters.ContainsKey('CustomerTenantID')) { $params['tenantFilter'] = $CustomerTenantID }
+    if ($PSBoundParameters.ContainsKey('Risk')) { $params['risk'] = $Risk }
+    if ($PSBoundParameters.ContainsKey('TestID')) { $params['testId'] = $TestID }
+    if ($SummaryOnly.IsPresent) { $params['summaryOnly'] = 'true' }
+    if ($PSBoundParameters.ContainsKey('RowStatus')) { $params['rowStatus'] = $RowStatus }
+    if ($IncludeCounts.IsPresent) { $params['includeCounts'] = 'true' }
+    if ($CountsOnly.IsPresent) { $params['countsOnly'] = 'true' }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

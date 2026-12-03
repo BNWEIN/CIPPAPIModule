@@ -5,6 +5,7 @@ Gets anti-phishing filters.
 .DESCRIPTION
 The Get-CIPPAntiPhishingFilter function retrieves anti-phishing policies and rules configured in Exchange Online for a tenant.
 The output combines policy settings with their associated rules.
+Get-CIPPPhishPolicies is available as a backwards-compatible alias.
 
 .PARAMETER CustomerTenantID
 Specifies the ID of the customer tenant where the operation will be performed. This parameter is mandatory for proper data isolation and multi-tenancy compliance.
@@ -25,6 +26,7 @@ Each policy entry includes:
 
 function Get-CIPPAntiPhishingFilter {
     [CmdletBinding()]
+    [Alias('Get-CIPPPhishPolicies')]
     param (
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID

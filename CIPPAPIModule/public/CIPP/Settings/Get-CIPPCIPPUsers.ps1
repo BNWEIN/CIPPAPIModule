@@ -3,34 +3,18 @@
     Lists CIPP platform users and their role assignments from the allowedUsers table.
 
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListCIPPUsers.
-
-.PARAMETER Roles
-    The Roles value sent to the CIPP API.
-
-.PARAMETER UPN
-    The UPN value sent to the CIPP API.
+    Retrieves data from the CIPP API endpoint /api/ListCIPPUsers. Returns an object with Users and AvailableRoles. Requires SuperAdmin access.
 
 .EXAMPLE
-    Get-CIPPCIPPUsers -Roles '<Roles>' -UPN '<UPN>'
+    Get-CIPPCIPPUsers
 #>
 function Get-CIPPCIPPUsers {
     [CmdletBinding()]
-    param (
-        [Parameter(Mandatory = $false)]
-        [string]$Roles,
-
-        [Parameter(Mandatory = $false)]
-        [string]$UPN
-
-    )
+    param ()
 
     Write-Verbose 'Retrieving ListCIPPUsers from the CIPP API'
 
     $endpoint = '/api/ListCIPPUsers'
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('Roles')) { $body['Roles'] = $Roles }
-    if ($PSBoundParameters.ContainsKey('UPN')) { $body['UPN'] = $UPN }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint
 }

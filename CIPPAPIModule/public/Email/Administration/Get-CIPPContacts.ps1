@@ -37,8 +37,8 @@ function Get-CIPPContacts {
     $endpoint = '/api/listcontacts'
     $params = @{
         tenantFilter = $CustomerTenantID
-        contactid    = $ContactID
     }
+    if ($PSBoundParameters.ContainsKey('ContactID')) { $params['id'] = $ContactID }
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 
 }

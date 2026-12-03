@@ -3,37 +3,45 @@
     Retrieves health status and diagnostics for CIPP background worker processes.
 
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListWorkerHealth.
+    Retrieves data from the CIPP API endpoint /api/ListWorkerHealth. Only the parameters you pass are sent,
+    so the backend defaults apply to the rest.
 
 .PARAMETER Priority
-    The Priority value sent to the CIPP API.
+    The new priority for the ChangePriority action.
 
 .PARAMETER Action
-    The Action value sent to the CIPP API.
+    What to return: Snapshot (default server-side), Summary, Pool, History, Startup, Jobs, Runs, CacheDiag
+    or MemoryDetail. CancelJob, CancelRun, DeleteJob and ChangePriority change worker state.
 
 .PARAMETER Minutes
-    The Minutes value sent to the CIPP API.
+    History range in minutes for the History action. Defaults to 60 server-side.
 
 .PARAMETER PoolType
-    The PoolType value sent to the CIPP API.
+    Worker pool for the Pool action. Defaults to http server-side.
 
 .PARAMETER Limit
-    The Limit value sent to the CIPP API.
+    Maximum number of jobs for the Jobs action. Defaults to 100 server-side.
 
 .PARAMETER JobID
-    The JobID value sent to the CIPP API.
+    The job for the CancelJob, DeleteJob and ChangePriority actions.
 
 .PARAMETER MaxPoints
-    The MaxPoints value sent to the CIPP API.
+    Maximum number of data points for the History action.
 
 .PARAMETER RunName
-    The RunName value sent to the CIPP API.
+    Filters the Jobs action to one run, or names the run for the CancelRun action.
 
 .PARAMETER Status
-    The Status value sent to the CIPP API.
+    Filters the Jobs action by job status.
 
 .EXAMPLE
-    Get-CIPPWorkerHealth -Priority '<Priority>' -Action '<Action>' -Minutes '<Minutes>' -PoolType '<PoolType>' -Limit '<Limit>' -JobID '<JobID>' -MaxPoints '<MaxPoints>' -RunName '<RunName>' -Status '<Status>'
+    Get-CIPPWorkerHealth
+
+.EXAMPLE
+    Get-CIPPWorkerHealth -Action 'History' -Minutes 30 -MaxPoints 50
+
+.EXAMPLE
+    Get-CIPPWorkerHealth -Action 'Jobs' -Limit 10
 #>
 function Get-CIPPWorkerHealth {
     [CmdletBinding()]
@@ -70,22 +78,12 @@ function Get-CIPPWorkerHealth {
     Write-Verbose 'Retrieving ListWorkerHealth from the CIPP API'
 
     $endpoint = '/api/ListWorkerHealth'
-    $params = @{
-        Priority                   = $Priority
-        Action                     = $Action
-        Minutes                    = $Minutes
-        PoolType                   = $PoolType
-        Limit                      = $Limit
-        JobId                      = $JobID
-        MaxPoints                  = $MaxPoints
-        RunName                    = $RunName
-        Status                     = $Status
+    # Only bound values are sent: an empty or 0 value would override the backend defaults
+    $params = @{}
+    foreach ($Key in 'Priority', 'Action', 'Minutes', 'PoolType', 'Limit', 'JobID', 'MaxPoints', 'RunName', 'Status') {
+        if ($PSBoundParameters.ContainsKey($Key)) { $params[$Key] = $PSBoundParameters[$Key] }
     }
 
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('Priority')) { $body['Priority'] = $Priority }
-    if ($PSBoundParameters.ContainsKey('JobID')) { $body['JobId'] = $JobID }
-    if ($PSBoundParameters.ContainsKey('RunName')) { $body['RunName'] = $RunName }
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    $method = $Action -in 'CancelJob', 'CancelRun', 'DeleteJob', 'ChangePriority' ? 'POST' : 'GET'
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Method $method
 }

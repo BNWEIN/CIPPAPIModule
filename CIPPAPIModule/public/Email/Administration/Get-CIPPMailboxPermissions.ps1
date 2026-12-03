@@ -9,10 +9,16 @@ The Get-CIPPMailboxPermissions function retrieves mailbox permissions for a spec
 The ID of the customer tenant for which mailbox permissions are to be retrieved. This parameter is mandatory.
 
 .PARAMETER UserID
-The ID of the user for which mailbox permissions are to be retrieved. Optional; omit to retrieve permissions for all mailboxes. Cannot be combined with -UseReportDB (the cached report only covers all mailboxes).
+The ID of the user whose mailbox permissions are read live from Exchange Online. Required unless -UseReportDB is used; cannot be combined with it (the cached report only covers all mailboxes).
 
 .PARAMETER UseReportDB
-When specified, retrieves mailbox permissions from the CIPP report database cache instead of live Exchange Online data. The backend only serves cached data when no UserID is supplied. Use 'AllTenants' with this switch for cached cross-tenant data.
+Retrieves mailbox permissions for all mailboxes from the CIPP report database cache instead of live Exchange Online data. Required unless -UserID is used. Use 'AllTenants' with this switch for cached cross-tenant data.
+
+.PARAMETER ByUser
+Only with -UseReportDB. Pivots the cached report by user (which mailboxes each user can access) instead of by mailbox.
+
+.PARAMETER User
+Only with -UseReportDB and -ByUser. Returns only the entry for this user.
 
 .EXAMPLE
 Get-CIPPMailboxPermissions -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -UserID "user1@domain.com"
@@ -24,29 +30,43 @@ Get-CIPPMailboxPermissions -CustomerTenantID "contoso.onmicrosoft.com" -UseRepor
 
 This example retrieves the cached mailbox permissions report for all mailboxes in the "contoso.onmicrosoft.com" tenant from the report database.
 
+.EXAMPLE
+Get-CIPPMailboxPermissions -CustomerTenantID "contoso.onmicrosoft.com" -UseReportDB -ByUser -User "user1@contoso.com"
+
+This example retrieves the mailboxes that "user1@contoso.com" has permissions on, from the cached report.
+
 #>
 
 function Get-CIPPMailboxPermissions {
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'User')]
     Param(
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID,
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $true, ParameterSetName = 'User')]
         [string]$UserID,
-        [Parameter(Mandatory = $false)]
-        [switch]$UseReportDB
+        [Parameter(Mandatory = $true, ParameterSetName = 'Report')]
+        [switch]$UseReportDB,
+        [Parameter(Mandatory = $false, ParameterSetName = 'Report')]
+        [switch]$ByUser,
+        [Parameter(Mandatory = $false, ParameterSetName = 'Report')]
+        [string]$User
     )
 
-    if ($UserID -and $UseReportDB) {
-        throw 'Parameter combination is not valid. -UseReportDB returns the cached report for all mailboxes and cannot be combined with -UserID.'
+    if ($PSCmdlet.ParameterSetName -eq 'Report' -and -not $UseReportDB) {
+        throw 'Parameter combination is not valid. Provide -UserID or -UseReportDB.'
+    }
+    if ($User -and -not $ByUser) {
+        throw 'Parameter combination is not valid. -User filters the user-grouped report and needs -ByUser.'
     }
 
     Write-Verbose "Getting mailbox permissions for $CustomerTenantID"
     $endpoint = '/api/listmailboxpermissions'
     $params = @{
         tenantFilter = $CustomerTenantID
-        userid       = $UserID
-        UseReportDB  = $UseReportDB.IsPresent
     }
+    if ($PSCmdlet.ParameterSetName -eq 'User') { $params['userid'] = $UserID }
+    if ($UseReportDB.IsPresent) { $params['UseReportDB'] = $true }
+    if ($ByUser.IsPresent) { $params['ByUser'] = 'true' }
+    if ($PSBoundParameters.ContainsKey('User')) { $params['User'] = $User }
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

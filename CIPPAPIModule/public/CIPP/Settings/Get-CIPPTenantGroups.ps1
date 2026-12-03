@@ -8,9 +8,16 @@ The Get-CIPPTenantGroups function retrieves a list of tenant groups from the CIP
 .PARAMETER GroupID
 Optional. The ID of the group to filter by.
 
+.PARAMETER IncludeUsage
+Optional. Adds a Usage list to each group: the standards templates, scheduled tasks, alert rules, custom roles, data mappings and dynamic group rules that reference it.
+
 .EXAMPLE
 Get-CIPPTenantGroups
 Returns all tenant groups.
+
+.EXAMPLE
+Get-CIPPTenantGroups -IncludeUsage
+Returns all tenant groups with where each one is used.
 
 .EXAMPLE
 Get-CIPPTenantGroups -GroupID "12345678-1234-1234-1234-1234567890AB"
@@ -21,7 +28,9 @@ function Get-CIPPTenantGroups {
     [CmdletBinding()]
     Param(
         [Parameter(Mandatory = $false)]
-        [string]$GroupID
+        [string]$GroupID,
+        [Parameter(Mandatory = $false)]
+        [switch]$IncludeUsage
     )
 
     Write-Verbose 'Retrieving tenant groups'
@@ -32,6 +41,7 @@ function Get-CIPPTenantGroups {
         Write-Verbose "Filtering by group ID: $GroupID"
         $params['groupId'] = $GroupID
     }
+    if ($IncludeUsage.IsPresent) { $params['includeUsage'] = $true }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

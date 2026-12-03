@@ -9,13 +9,18 @@ The Get-CIPPAuditLogSearches function retrieves audit log searches for a specifi
 The tenant ID of the customer for whom to retrieve the audit log searches.
 
 .PARAMETER SearchId
-The ID of the search to retrieve results for.
+The ID of the search to retrieve results for. Used with -Type 'SearchResults'.
 
 .PARAMETER Days
-The number of days to retrieve audit log searches for.
+The number of days of CIPP's own audit log searches to list. Only applies when Type is omitted; defaults to 1 server-side.
 
 .PARAMETER Type
-The type of search to perform (e.g., 'Searches', 'SearchResults').
+What to retrieve: 'Searches' lists the tenant's Microsoft 365 audit log searches, 'SearchResults' returns the results of the search given by -SearchId.
+Omit it to list the audit log searches CIPP ran in the last -Days days.
+
+.EXAMPLE
+Get-CIPPAuditLogSearches -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -Days 7
+Lists the audit log searches CIPP ran in the last 7 days.
 
 .EXAMPLE
 Get-CIPPAuditLogSearches -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -Type "Searches"
@@ -42,6 +47,7 @@ function Get-CIPPAuditLogSearches {
         [int]$Days,
 
         [Parameter(Mandatory = $false)]
+        [ValidateSet('Searches', 'SearchResults')]
         [string]$Type
     )
 
@@ -50,8 +56,8 @@ function Get-CIPPAuditLogSearches {
     $params = @{
         tenantFilter = $CustomerTenantID
         SearchId     = $SearchId
-        Days         = $Days
         Type         = $Type
     }
+    if ($PSBoundParameters.ContainsKey('Days')) { $params['Days'] = $Days }
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

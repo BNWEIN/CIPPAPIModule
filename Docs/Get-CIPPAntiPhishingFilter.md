@@ -4,6 +4,7 @@ Gets anti-phishing filters.
 ## DESCRIPTION
 The Get-CIPPAntiPhishingFilter function retrieves anti-phishing policies and rules configured in Exchange Online for a tenant.
 The output combines policy settings with their associated rules.
+Get-CIPPPhishPolicies is available as a backwards-compatible alias.
 # PARAMETERS
 
 ## **-CustomerTenantID**

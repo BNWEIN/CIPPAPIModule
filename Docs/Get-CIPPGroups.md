@@ -25,6 +25,22 @@ Switch parameter. If specified, retrieves the owners of the specified group.
 > ![Foo](https://img.shields.io/badge/Type-SwitchParameter-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) ![Foo](https://img.shields.io/badge/DefaultValue-False-Blue?color=5547a8)\
 When specified, retrieves the groups list from the CIPP report database cache instead of live Microsoft Graph data. Only applies to the list view (when no -GroupID, -Members, or -Owners is supplied). Use 'AllTenants' with this switch for cached cross-tenant data.
 
+  ## **-GroupType**
+> ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
+The type of the group named by -GroupID. Used to pick the owners lookup (Exchange for Distribution List and Mail-Enabled Security) and to add the Exchange settings (allowExternal, sendCopies, emailAddresses) to the group details. It does not filter the group list.
+
+  ## **-SendPermissions**
+> ![Foo](https://img.shields.io/badge/Type-SwitchParameter-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) ![Foo](https://img.shields.io/badge/DefaultValue-False-Blue?color=5547a8)\
+Switch parameter. With -GroupID and a mail-enabled -GroupType, also returns who holds Send As and Send on Behalf on the group.
+
+  ## **-ExpandMembers**
+> ![Foo](https://img.shields.io/badge/Type-SwitchParameter-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) ![Foo](https://img.shields.io/badge/DefaultValue-False-Blue?color=5547a8)\
+Switch parameter. List view only: expands each group's members inline (adds membersCsv). Takes precedence over -ExpandOwners.
+
+  ## **-ExpandOwners**
+> ![Foo](https://img.shields.io/badge/Type-SwitchParameter-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) ![Foo](https://img.shields.io/badge/DefaultValue-False-Blue?color=5547a8)\
+Switch parameter. List view only: expands each group's owners inline (adds hasOwner). Ignored when -ExpandMembers is also set.
+
  #### EXAMPLE 1
 ```powershell
 PS > Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778"
@@ -44,5 +60,13 @@ PS > Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -Gr
  #### EXAMPLE 5
 ```powershell
 PS > Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -GroupID "abcdefg" -Owners
+```
+ #### EXAMPLE 6
+```powershell
+PS > Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -GroupID "abcdefg" -GroupType "Distribution List" -Owners -SendPermissions
+```
+ #### EXAMPLE 7
+```powershell
+PS > Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -ExpandMembers
 ```
 

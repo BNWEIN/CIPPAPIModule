@@ -11,9 +11,6 @@ The ID of the customer tenant for which to retrieve SharePoint sites. This param
 .PARAMETER urlonly
 Specifies whether to retrieve only the URLs of the SharePoint sites. By default, this parameter is not specified.
 
-.PARAMETER UserUPN
-The user's UPN (User Principal Name) for which to retrieve SharePoint sites. This parameter is optional.
-
 .EXAMPLE
 Get-CIPPSharePointSites -CustomerTenantID "contoso.onmicrosoft.com"
 Retrieves all SharePoint sites for the customer tenant "contoso.onmicrosoft.com".
@@ -21,10 +18,6 @@ Retrieves all SharePoint sites for the customer tenant "contoso.onmicrosoft.com"
 .EXAMPLE
 Get-CIPPSharePointSites -CustomerTenantID "contoso.onmicrosoft.com" -urlonly
 Retrieves only the URLs of the SharePoint sites for the customer tenant "contoso.onmicrosoft.com".
-
-.EXAMPLE
-Get-CIPPSharePointSites -CustomerTenantID "contoso.onmicrosoft.com" -UserUPN "user@contoso.com"
-Retrieves SharePoint sites for the user "user@contoso.com" in the customer tenant "contoso.onmicrosoft.com".
 
 .PARAMETER UseReportDB
 When specified, retrieves SharePoint site usage from the CIPP report database cache instead of live data. Use 'AllTenants' with this switch for cached cross-tenant data.
@@ -42,8 +35,6 @@ function Get-CIPPSharePointSites {
         [Parameter(Mandatory = $false)]
         [switch]$urlonly,
         [Parameter(Mandatory = $false)]
-        [string]$UserUPN,
-        [Parameter(Mandatory = $false)]
         [switch]$UseReportDB
     )
 
@@ -52,7 +43,6 @@ function Get-CIPPSharePointSites {
     $params = @{
         tenantFilter = $CustomerTenantID
         type         = 'SharePointSiteUsage'
-        userupn      = $UserUPN
         UseReportDB  = $UseReportDB.IsPresent
     }
 

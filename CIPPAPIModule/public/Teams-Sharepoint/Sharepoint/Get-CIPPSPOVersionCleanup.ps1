@@ -9,7 +9,7 @@
     The customer tenant domain or GUID to query.
 
 .PARAMETER SiteURL
-    The SiteURL value sent to the CIPP API.
+    The URL of the SharePoint site to query. Required by the backend.
 
 .EXAMPLE
     Get-CIPPSPOVersionCleanup -CustomerTenantID '<CustomerTenantID>' -SiteURL '<SiteURL>'
@@ -20,7 +20,7 @@ function Get-CIPPSPOVersionCleanup {
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $true)]
         [string]$SiteURL
 
     )
@@ -32,10 +32,6 @@ function Get-CIPPSPOVersionCleanup {
         tenantFilter               = $CustomerTenantID
         SiteUrl                    = $SiteURL
     }
-
-    $body = @{}
-    $body['tenantFilter'] = $CustomerTenantID
-    if ($PSBoundParameters.ContainsKey('SiteURL')) { $body['SiteUrl'] = $SiteURL }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

@@ -4,6 +4,7 @@
 
 .DESCRIPTION
     Retrieves data from the CIPP API endpoint /api/ListSafeLinksPolicy.
+    Get-CIPPSafeLinkFilter is available as a backwards-compatible alias.
 
 .PARAMETER CustomerTenantID
     The customer tenant domain or GUID to query.
@@ -13,6 +14,7 @@
 #>
 function Get-CIPPSafeLinksPolicy {
     [CmdletBinding()]
+    [Alias('Get-CIPPSafeLinkFilter')]
     param (
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID
