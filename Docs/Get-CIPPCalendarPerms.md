@@ -10,12 +10,16 @@ The Get-CIPPCalendarPerms function retrieves the calendar permissions for a user
 The ID of the customer tenant.
 
   ## **-UserID**
-> ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-The ID of the user. Optional; omit to retrieve calendar permissions for all mailboxes. Cannot be combined with -UseReportDB (the cached report only covers all mailboxes).
+> ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
+The ID of the user whose calendar permissions are read live from Exchange Online. Required unless -UseReportDB is used; cannot be combined with it (the cached report only covers all mailboxes).
 
   ## **-UseReportDB**
+> ![Foo](https://img.shields.io/badge/Type-SwitchParameter-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) ![Foo](https://img.shields.io/badge/DefaultValue-False-Blue?color=5547a8)\
+Retrieves calendar permissions for all mailboxes from the CIPP report database cache instead of live Exchange Online data. Required unless -UserID is used. Use 'AllTenants' with this switch for cached cross-tenant data.
+
+  ## **-ByUser**
 > ![Foo](https://img.shields.io/badge/Type-SwitchParameter-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) ![Foo](https://img.shields.io/badge/DefaultValue-False-Blue?color=5547a8)\
-When specified, retrieves calendar permissions from the CIPP report database cache instead of live Exchange Online data. The backend only serves cached data when no UserID is supplied. Use 'AllTenants' with this switch for cached cross-tenant data.
+Only with -UseReportDB. Pivots the cached report by user (what each user can access) instead of by calendar.
 
  #### EXAMPLE 1
 ```powershell
@@ -24,5 +28,9 @@ PS > Get-CIPPCalendarPerms -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f17
  #### EXAMPLE 2
 ```powershell
 PS > Get-CIPPCalendarPerms -CustomerTenantID "contoso.onmicrosoft.com" -UseReportDB
+```
+ #### EXAMPLE 3
+```powershell
+PS > Get-CIPPCalendarPerms -CustomerTenantID "contoso.onmicrosoft.com" -UseReportDB -ByUser
 ```
 

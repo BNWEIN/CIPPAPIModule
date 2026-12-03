@@ -11,8 +11,15 @@
 .PARAMETER CustomerTenantID
     The customer tenant domain or GUID to query.
 
+.PARAMETER UseReportDB
+    When specified, reads the device list from the DetectedApps cache in the CIPP report database instead of live Microsoft Graph data. AppID is then the id from the cached Get-CIPPDetectedApps -UseReportDB rows.
+
 .EXAMPLE
     Get-CIPPDetectedAppDevices -AppID '<AppID>' -CustomerTenantID '<CustomerTenantID>'
+
+.EXAMPLE
+    Get-CIPPDetectedAppDevices -AppID '<AppID>' -CustomerTenantID 'contoso.onmicrosoft.com' -UseReportDB
+    Retrieves the devices that have the app installed from the report database cache.
 #>
 function Get-CIPPDetectedAppDevices {
     [CmdletBinding()]
@@ -21,7 +28,10 @@ function Get-CIPPDetectedAppDevices {
         [string]$AppID,
 
         [Parameter(Mandatory = $true)]
-        [string]$CustomerTenantID
+        [string]$CustomerTenantID,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$UseReportDB
 
     )
 
@@ -32,6 +42,7 @@ function Get-CIPPDetectedAppDevices {
         AppID                      = $AppID
         tenantFilter               = $CustomerTenantID
     }
+    if ($UseReportDB.IsPresent) { $params.UseReportDB = $true }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

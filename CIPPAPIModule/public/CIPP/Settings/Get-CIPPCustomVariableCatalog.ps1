@@ -12,10 +12,17 @@
     The ExcludeGlobalReserved value sent to the CIPP API.
 
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
+    Optional. The customer tenant domain or GUID to query; adds that tenant's variables, which override global ones. Omit it to get only the reserved and global variables.
+
+.PARAMETER AllTenants
+    Optional. Also lists the names of tenant-specific variables from every tenant you can access, without their values (as used when editing templates).
 
 .EXAMPLE
     Get-CIPPCustomVariableCatalog -IncludeSystem '<IncludeSystem>' -ExcludeGlobalReserved '<ExcludeGlobalReserved>' -CustomerTenantID '<CustomerTenantID>'
+
+.EXAMPLE
+    Get-CIPPCustomVariableCatalog -AllTenants
+    Lists the reserved and global variables plus the name of every tenant-specific variable.
 #>
 function Get-CIPPCustomVariableCatalog {
     [CmdletBinding()]
@@ -26,8 +33,11 @@ function Get-CIPPCustomVariableCatalog {
         [Parameter(Mandatory = $false)]
         [switch]$ExcludeGlobalReserved,
 
-        [Parameter(Mandatory = $true)]
-        [string]$CustomerTenantID
+        [Parameter(Mandatory = $false)]
+        [string]$CustomerTenantID,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllTenants
 
     )
 
@@ -37,8 +47,9 @@ function Get-CIPPCustomVariableCatalog {
     $params = @{
         includeSystem              = $IncludeSystem.IsPresent
         excludeGlobalReserved      = $ExcludeGlobalReserved.IsPresent
-        tenantFilter               = $CustomerTenantID
     }
+    if ($PSBoundParameters.ContainsKey('CustomerTenantID')) { $params['tenantFilter'] = $CustomerTenantID }
+    if ($AllTenants.IsPresent) { $params['allTenants'] = $true }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

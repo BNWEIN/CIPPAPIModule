@@ -9,7 +9,7 @@
     The customer tenant domain or GUID to query.
 
 .PARAMETER SiteURL
-    The SiteURL value sent to the CIPP API.
+    The URL of the SharePoint site to query. Required by the backend.
 
 .EXAMPLE
     Get-CIPPSiteProperties -CustomerTenantID '<CustomerTenantID>' -SiteURL '<SiteURL>'
@@ -20,7 +20,7 @@ function Get-CIPPSiteProperties {
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $true)]
         [string]$SiteURL
 
     )

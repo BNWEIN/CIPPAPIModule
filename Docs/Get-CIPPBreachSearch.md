@@ -1,8 +1,8 @@
 # Get-CIPPBreachSearch
 ## SYNOPSIS
-Searches for security breaches.
+Queues a breach search for a tenant.
 ## DESCRIPTION
-The Get-CIPPBreachSearch function executes a search for security breaches in the CIPP system.
+The Get-CIPPBreachSearch function queues a Have I Been Pwned breach search for a tenant through the CIPP API endpoint /api/ExecBreachSearch. The search runs as a background job that can take up to 24 hours: this returns as soon as it is queued, not with the results. Read the results with Get-CIPPBreachesTenant.
 # PARAMETERS
 
 ## **-CustomerTenantID**

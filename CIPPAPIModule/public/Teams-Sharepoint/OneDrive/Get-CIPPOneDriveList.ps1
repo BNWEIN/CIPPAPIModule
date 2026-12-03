@@ -11,9 +11,6 @@ The ID of the customer tenant for which to retrieve the OneDrive sites.
 .PARAMETER urlonly
 Specifies whether to return only the URLs of the OneDrive sites. If this switch is used, only the URLs will be returned.
 
-.PARAMETER UserUPN
-The user's UPN (User Principal Name) for which to retrieve the OneDrive sites. This parameter is optional.
-
 .EXAMPLE
 PS> Get-CIPPOneDriveList -CustomerTenantID "example.com"
 
@@ -23,11 +20,6 @@ Retrieves a list of OneDrive sites for the customer tenant with the ID "example.
 PS> Get-CIPPOneDriveList -CustomerTenantID "example.com" -urlonly
 
 Retrieves a list of OneDrive site URLs for the customer tenant with the ID "example.com".
-
-.EXAMPLE
-PS> Get-CIPPOneDriveList -CustomerTenantID "example.com" -UserUPN "user@example.com"
-
-Retrieves a list of OneDrive sites for the customer tenant with the ID "example.com" and the specified user's UPN "user@example.com".
 
 .PARAMETER UseReportDB
 When specified, retrieves OneDrive usage from the CIPP report database cache instead of live data. Use 'AllTenants' with this switch for cached cross-tenant data.
@@ -46,8 +38,6 @@ function Get-CIPPOneDriveList {
         [Parameter(Mandatory = $false)]
         [switch]$urlonly,
         [Parameter(Mandatory = $false)]
-        [string]$UserUPN,
-        [Parameter(Mandatory = $false)]
         [switch]$UseReportDB
     )
 
@@ -56,7 +46,6 @@ function Get-CIPPOneDriveList {
     $params = @{
         tenantFilter = $CustomerTenantID
         type         = 'OneDriveUsageAccount'
-        userupn      = $UserUPN
         UseReportDB  = $UseReportDB.IsPresent
     }
 

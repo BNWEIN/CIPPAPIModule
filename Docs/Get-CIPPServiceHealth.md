@@ -15,17 +15,21 @@ When specified, retrieves service health information for all tenants.
 
   ## **-DisplayName**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-When querying a specific tenant, specifies the display name of the tenant. Required when CustomerTenantID is not 'AllTenants'.
+When querying a specific tenant, the tenant name to show in the TenantName column of the results. Optional, the column is empty without it. Ignored for 'AllTenants'.
 
   ## **-DefaultDomainName**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-When querying a specific tenant, specifies the default domain name of the tenant. Required when CustomerTenantID is not 'AllTenants'.
+When querying a specific tenant, the domain to show in the DefaultDomainName column of the results. Optional, the column is empty without it. Ignored for 'AllTenants'.
 
  #### EXAMPLE 1
 ```powershell
 PS > Get-CIPPServiceHealth -CustomerTenantID "AllTenants"
 ```
  #### EXAMPLE 2
+```powershell
+PS > Get-CIPPServiceHealth -CustomerTenantID "contoso.onmicrosoft.com"
+```
+ #### EXAMPLE 3
 ```powershell
 PS > Get-CIPPServiceHealth -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -DisplayName "Contoso" -DefaultDomainName "contoso.onmicrosoft.com"
 ```
