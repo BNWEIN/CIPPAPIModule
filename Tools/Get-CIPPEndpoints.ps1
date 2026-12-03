@@ -22,6 +22,27 @@ $IgnoredEndpoints = @(
     'PublicPhishingCheck' # Moved to clone.cipp.app and is not supposed to be used from here anymore
     'PublicWebhooks' # Yeah no
     'RemoveWebhookAlert' # This feels like a bad idea
+    'ExecGetCyberInsuranceReportPdf' # Returns a PDF file, not objects
+    'ExecGetDomainReportPdf' # Returns a PDF file, not objects
+    'ExecGetReportBuilderPdf' # Returns a PDF file, not objects
+    'ExecUniversalSearchV2' # Backs the search box in the CIPP UI
+    'ListSiteBrowser' # Backs the SharePoint file browser in the CIPP UI
+    'ListSiteBrowserPermissions' # Backs the SharePoint file browser in the CIPP UI
+    'ListIntuneSettingSearch' # Backs the Intune setting search drill-down in the CIPP UI
+    'ListIntuneSettingDevices' # Backs the Intune setting search drill-down in the CIPP UI
+    'ListPushSubscriptions' # Browser push subscriptions of the signed-in user
+    'ExecRefreshMyAccess' # Refreshes the signed-in browser session's roles
+    'ExecBackendURLs' # Links to the Azure resources behind the instance, for the settings page
+    'ListPartnerTenantInfo' # Only feeds the partner tenant banner in the CIPP UI
+    'ListApiEgress' # Instance diagnostics for superadmins
+    'ListInstanceDiagnostics' # Instance diagnostics for superadmins
+    'ListWorkerHealth' # Instance diagnostics for superadmins, and its Action parameter can cancel or reprioritise jobs on a GET
+    'ExecMaintenanceScripts' # Hands out maintenance scripts to run by hand
+    'ExecExtensionTest' # Connection test button on the extension settings page
+    'ExecMailTest' # Test button for the mail processing setup
+    'ExecGraphRequestProfile' # Developer tooling, nothing in the frontend calls it
+    'ListGraphSchema' # Developer tooling, nothing in the frontend calls it
+    'ListCippDocs' # Developer tooling, nothing in the frontend calls it
 )
 
 # One entry per /api/<Name> path in the spec, minus the ignored ones
