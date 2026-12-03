@@ -40,17 +40,24 @@ $AllCippEndpoints = foreach ($Path in $OpenApi.paths.GetEnumerator()) {
 # Get the content of all the CIPP API Module endpoints and add them to an object
 $AllCippApiModuleEndpointsContent = foreach ($endpoint in $AllCippApiModuleEndpoints) {
     $Content = Get-Content -Path $endpoint.FullName
+    $Raw = $Content -join "`n"
+    # ponytail: one method set per file, read from the text. A file wrapping two endpoints with different methods counts for both; parse the AST per Invoke-CIPPRestMethod call if that starts to matter
+    $Post = $Raw -match '(?i)\bmethod\s*=?\s*[''"]?POST'
+    $Variable = $Raw -match '(?i)\bmethod\s*=?\s*\$'
     [PSCustomObject]@{
         FullPath = $endpoint.FullName
         Name     = $endpoint.Name
         Content  = $Content
+        # No literal POST means GET, the Invoke-CIPPRestMethod default
+        Methods  = @(if ($Post -or $Variable) { 'post' }; if (-not $Post -or $Variable -or $Raw -match '(?i)\bmethod\s*=?\s*[''"]?GET') { 'get' })
     }
 }
 
+# With -Method, a wrapper only counts when it calls the endpoint with one of those methods
 # Loop through all the CIPP API endpoints and test if they are present in the CIPP API Module somewhere in the content of $AllCippApiModuleEndpointsContent.Content
 $Results = foreach ($endpoint in $AllCippEndpoints) {
     $ApiName = $endpoint.Name
-    $Found = $AllCippApiModuleEndpointsContent | Where-Object { $_.Content -like "*'/api/$($ApiName)'*" }
+    $Found = $AllCippApiModuleEndpointsContent | Where-Object { $_.Content -like "*'/api/$($ApiName)'*" -and (-not $Method -or ($_.Methods | Where-Object { $_ -in $Method })) }
 
     [PSCustomObject]@{
         APIEndpoint = $ApiName
@@ -60,6 +67,11 @@ $Results = foreach ($endpoint in $AllCippEndpoints) {
         Location    = if ($Found) { $Found.Name -join ';' } else { 'N/A' }
         TargetFile  = if ($Found) { $Found.FullPath -join ';' } else { 'N/A' }
     }
+}
+
+if (-not $Results) {
+    Write-Warning "No endpoints in the spec match -Method '$($Method -join ',')'. Nothing to report."
+    return
 }
 
 Write-Host "`nCIPP API Endpoint Coverage Report`n" -ForegroundColor Cyan
@@ -80,8 +92,8 @@ foreach ($result in $Results) {
 }
 
 # Summary
-$TotalEndpoints = $Results.Count
-$FoundEndpoints = ($Results | Where-Object { $_.Status -eq 'Found' }).Count
+$TotalEndpoints = @($Results).Count
+$FoundEndpoints = @($Results | Where-Object { $_.Status -eq 'Found' }).Count
 $MissingEndpoints = $TotalEndpoints - $FoundEndpoints
 $Percentage = [math]::Round(($FoundEndpoints / $TotalEndpoints) * 100, 2)
 
