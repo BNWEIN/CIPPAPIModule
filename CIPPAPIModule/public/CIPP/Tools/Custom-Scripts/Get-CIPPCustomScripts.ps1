@@ -1,18 +1,17 @@
 <#
 .SYNOPSIS
-    Lists custom PowerShell scripts stored in CIPP, with optional filtering by script GUID and version history.
-
+    Lists custom PowerShell scripts stored in CIPP.
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListCustomScripts.
-
-.PARAMETER IncludeAllVersions
-    The IncludeAllVersions value sent to the CIPP API.
-
+    Lists the custom PowerShell scripts stored in CIPP via the CIPP API endpoint /api/ListCustomScripts.
+    Without -ScriptGUID it returns the latest version of every script, sorted by name.
 .PARAMETER ScriptGUID
-    The ScriptGUID value sent to the CIPP API.
-
+    Return only the script with this GUID (its latest version, or every version with -IncludeAllVersions).
+.PARAMETER IncludeAllVersions
+    With -ScriptGUID, return every version of the script, newest first. Ignored without -ScriptGUID.
 .EXAMPLE
-    Get-CIPPCustomScripts -IncludeAllVersions '<IncludeAllVersions>' -ScriptGUID '<ScriptGUID>'
+    Get-CIPPCustomScripts
+.EXAMPLE
+    Get-CIPPCustomScripts -ScriptGUID '1a39137e-dcba-4882-bceb-f95772dd8557' -IncludeAllVersions
 #>
 function Get-CIPPCustomScripts {
     [CmdletBinding()]
@@ -22,20 +21,15 @@ function Get-CIPPCustomScripts {
 
         [Parameter(Mandatory = $false)]
         [string]$ScriptGUID
-
     )
 
-    Write-Verbose 'Retrieving ListCustomScripts from the CIPP API'
+    Write-Verbose 'Getting custom scripts'
 
     $endpoint = '/api/ListCustomScripts'
     $params = @{
-        IncludeAllVersions         = $IncludeAllVersions.IsPresent
-        ScriptGuid                 = $ScriptGUID
+        ScriptGuid = $ScriptGUID
     }
-
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('IncludeAllVersions')) { $body['IncludeAllVersions'] = $IncludeAllVersions.IsPresent }
-    if ($PSBoundParameters.ContainsKey('ScriptGUID')) { $body['ScriptGuid'] = $ScriptGUID }
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    # Sent only when set: the backend casts the value to [bool], so even 'False' would mean all versions
+    if ($IncludeAllVersions) { $params.IncludeAllVersions = $true }
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

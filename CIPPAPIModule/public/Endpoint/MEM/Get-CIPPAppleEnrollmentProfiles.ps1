@@ -1,33 +1,27 @@
 <#
 .SYNOPSIS
     Lists Apple Automated Device Enrollment tokens and enrollment profiles.
-
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListAppleEnrollmentProfiles.
-
+    Lists the Apple Automated Device Enrollment (ADE/DEP) tokens of a tenant and the enrollment profiles under
+    each token via the CIPP API endpoint /api/ListAppleEnrollmentProfiles. The Results property holds Tokens
+    (with daysUntilExpiration and isExpired added) and Profiles (with platform and token details added).
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
-
+    The tenant to list tokens and profiles for (domain or GUID).
 .EXAMPLE
-    Get-CIPPAppleEnrollmentProfiles -CustomerTenantID '<CustomerTenantID>'
+    Get-CIPPAppleEnrollmentProfiles -CustomerTenantID 'contoso.onmicrosoft.com'
 #>
 function Get-CIPPAppleEnrollmentProfiles {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID
-
     )
 
-    Write-Verbose 'Retrieving ListAppleEnrollmentProfiles from the CIPP API'
+    Write-Verbose "Getting Apple enrollment profiles for tenant $CustomerTenantID"
 
     $endpoint = '/api/ListAppleEnrollmentProfiles'
     $params = @{
-        tenantFilter               = $CustomerTenantID
+        tenantFilter = $CustomerTenantID
     }
-
-    $body = @{}
-    $body['tenantFilter'] = $CustomerTenantID
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

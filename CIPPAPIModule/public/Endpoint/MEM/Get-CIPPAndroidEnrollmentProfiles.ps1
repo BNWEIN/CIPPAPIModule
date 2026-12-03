@@ -1,33 +1,27 @@
 <#
 .SYNOPSIS
-    Lists Android Enterprise enrollment profiles and hydrates token fields when Graph omits them from the list response.
-
+    Lists Android Enterprise enrollment profiles.
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListAndroidEnrollmentProfiles.
-
+    Lists the Android Enterprise device owner enrollment profiles of a tenant via the CIPP API endpoint
+    /api/ListAndroidEnrollmentProfiles. For AOSP profiles where Graph leaves the token fields out of the list,
+    the token value and QR code are fetched per profile. The profiles are in the Results property.
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
-
+    The tenant to list profiles for (domain or GUID).
 .EXAMPLE
-    Get-CIPPAndroidEnrollmentProfiles -CustomerTenantID '<CustomerTenantID>'
+    Get-CIPPAndroidEnrollmentProfiles -CustomerTenantID 'contoso.onmicrosoft.com'
 #>
 function Get-CIPPAndroidEnrollmentProfiles {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID
-
     )
 
-    Write-Verbose 'Retrieving ListAndroidEnrollmentProfiles from the CIPP API'
+    Write-Verbose "Getting Android enrollment profiles for tenant $CustomerTenantID"
 
     $endpoint = '/api/ListAndroidEnrollmentProfiles'
     $params = @{
-        tenantFilter               = $CustomerTenantID
+        tenantFilter = $CustomerTenantID
     }
-
-    $body = @{}
-    $body['tenantFilter'] = $CustomerTenantID
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

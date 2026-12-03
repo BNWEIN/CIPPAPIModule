@@ -1,21 +1,21 @@
 <#
 .SYNOPSIS
-    Lists Just-in-Time admin role templates that define temporary admin role assignments.
-
+    Lists JIT Admin templates.
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListJITAdminTemplates.
-
-.PARAMETER IncludeAllTenants
-    The IncludeAllTenants value sent to the CIPP API.
-
-.PARAMETER GUID
-    The GUID value sent to the CIPP API.
-
+    Lists Just-in-Time admin templates, saved settings for temporary admin role assignments, via the CIPP API
+    endpoint /api/ListJITAdminTemplates. Returns the templates stored for the tenant, plus the templates stored
+    for all tenants when -IncludeAllTenants is set.
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
-
+    The tenant to list templates for (domain or GUID). Use 'AllTenants' to list only the templates stored for
+    all tenants.
+.PARAMETER IncludeAllTenants
+    Also return the templates stored for all tenants. Without it only the tenant's own templates are returned.
+.PARAMETER GUID
+    Return only the template with this GUID.
 .EXAMPLE
-    Get-CIPPJITAdminTemplates -IncludeAllTenants '<IncludeAllTenants>' -GUID '<GUID>' -CustomerTenantID '<CustomerTenantID>'
+    Get-CIPPJITAdminTemplates -CustomerTenantID 'contoso.onmicrosoft.com'
+.EXAMPLE
+    Get-CIPPJITAdminTemplates -CustomerTenantID 'contoso.onmicrosoft.com' -IncludeAllTenants -GUID '4efa8774-e77c-47b9-84d8-53e139b37b49'
 #>
 function Get-CIPPJITAdminTemplates {
     [CmdletBinding()]
@@ -28,20 +28,16 @@ function Get-CIPPJITAdminTemplates {
 
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID
-
     )
 
-    Write-Verbose 'Retrieving ListJITAdminTemplates from the CIPP API'
+    Write-Verbose "Getting JIT Admin templates for tenant $CustomerTenantID"
 
     $endpoint = '/api/ListJITAdminTemplates'
+    # includeAllTenants is sent either way: the backend includes the all-tenants templates unless it reads False
     $params = @{
-        includeAllTenants          = $IncludeAllTenants.IsPresent
-        GUID                       = $GUID
-        tenantFilter               = $CustomerTenantID
+        TenantFilter      = $CustomerTenantID
+        includeAllTenants = $IncludeAllTenants.IsPresent
+        GUID              = $GUID
     }
-
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('IncludeAllTenants')) { $body['includeAllTenants'] = $IncludeAllTenants.IsPresent }
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

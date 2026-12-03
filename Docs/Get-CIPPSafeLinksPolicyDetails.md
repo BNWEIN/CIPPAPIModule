@@ -1,24 +1,30 @@
 # Get-CIPPSafeLinksPolicyDetails
 ## SYNOPSIS
-This function retrieves details for a specific Safe Links policy and rule.
+Gets the details of a Safe Links policy and/or rule.
 ## DESCRIPTION
-Retrieves data from the CIPP API endpoint /api/ListSafeLinksPolicyDetails.
+Gets a Safe Links policy (Get-SafeLinksPolicy) and/or rule (Get-SafeLinksRule) from Exchange Online via the
+CIPP API endpoint /api/ListSafeLinksPolicyDetails. Give -PolicyName, -RuleName or both; the API rejects a
+call with neither.
 # PARAMETERS
 
 ## **-CustomerTenantID**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
-The customer tenant domain or GUID to query.
+The tenant the policy lives in (domain or GUID).
 
   ## **-PolicyName**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-The PolicyName value sent to the CIPP API.
+Name of the Safe Links policy to return.
 
   ## **-RuleName**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-The RuleName value sent to the CIPP API.
+Name of the Safe Links rule to return.
 
  #### EXAMPLE 1
 ```powershell
-Get-CIPPSafeLinksPolicyDetails -CustomerTenantID '<CustomerTenantID>' -PolicyName '<PolicyName>' -RuleName '<RuleName>'
+PS > Get-CIPPSafeLinksPolicyDetails -CustomerTenantID 'contoso.onmicrosoft.com' -PolicyName 'Built-In Protection Policy'
+```
+ #### EXAMPLE 2
+```powershell
+PS > Get-CIPPSafeLinksPolicyDetails -CustomerTenantID 'contoso.onmicrosoft.com' -PolicyName 'Staff policy' -RuleName 'Staff rule'
 ```
 
