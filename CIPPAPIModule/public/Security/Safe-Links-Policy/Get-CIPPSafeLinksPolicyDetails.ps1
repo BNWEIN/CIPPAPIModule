@@ -1,21 +1,20 @@
 <#
 .SYNOPSIS
-    This function retrieves details for a specific Safe Links policy and rule.
-
+    Gets the details of a Safe Links policy and/or rule.
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListSafeLinksPolicyDetails.
-
+    Gets a Safe Links policy (Get-SafeLinksPolicy) and/or rule (Get-SafeLinksRule) from Exchange Online via the
+    CIPP API endpoint /api/ListSafeLinksPolicyDetails. Give -PolicyName, -RuleName or both; the API rejects a
+    call with neither.
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
-
+    The tenant the policy lives in (domain or GUID).
 .PARAMETER PolicyName
-    The PolicyName value sent to the CIPP API.
-
+    Name of the Safe Links policy to return.
 .PARAMETER RuleName
-    The RuleName value sent to the CIPP API.
-
+    Name of the Safe Links rule to return.
 .EXAMPLE
-    Get-CIPPSafeLinksPolicyDetails -CustomerTenantID '<CustomerTenantID>' -PolicyName '<PolicyName>' -RuleName '<RuleName>'
+    Get-CIPPSafeLinksPolicyDetails -CustomerTenantID 'contoso.onmicrosoft.com' -PolicyName 'Built-In Protection Policy'
+.EXAMPLE
+    Get-CIPPSafeLinksPolicyDetails -CustomerTenantID 'contoso.onmicrosoft.com' -PolicyName 'Staff policy' -RuleName 'Staff rule'
 #>
 function Get-CIPPSafeLinksPolicyDetails {
     [CmdletBinding()]
@@ -28,22 +27,15 @@ function Get-CIPPSafeLinksPolicyDetails {
 
         [Parameter(Mandatory = $false)]
         [string]$RuleName
-
     )
 
-    Write-Verbose 'Retrieving ListSafeLinksPolicyDetails from the CIPP API'
+    Write-Verbose "Getting Safe Links policy details for tenant $CustomerTenantID"
 
     $endpoint = '/api/ListSafeLinksPolicyDetails'
     $params = @{
-        tenantFilter               = $CustomerTenantID
-        PolicyName                 = $PolicyName
-        RuleName                   = $RuleName
+        tenantFilter = $CustomerTenantID
+        PolicyName   = $PolicyName
+        RuleName     = $RuleName
     }
-
-    $body = @{}
-    $body['tenantFilter'] = $CustomerTenantID
-    if ($PSBoundParameters.ContainsKey('PolicyName')) { $body['PolicyName'] = $PolicyName }
-    if ($PSBoundParameters.ContainsKey('RuleName')) { $body['RuleName'] = $RuleName }
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

@@ -1,24 +1,30 @@
 # Get-CIPPJITAdminTemplates
 ## SYNOPSIS
-Lists Just-in-Time admin role templates that define temporary admin role assignments.
+Lists JIT Admin templates.
 ## DESCRIPTION
-Retrieves data from the CIPP API endpoint /api/ListJITAdminTemplates.
+Lists Just-in-Time admin templates, saved settings for temporary admin role assignments, via the CIPP API
+endpoint /api/ListJITAdminTemplates. Returns the templates stored for the tenant, plus the templates stored
+for all tenants when -IncludeAllTenants is set.
 # PARAMETERS
 
 ## **-IncludeAllTenants**
 > ![Foo](https://img.shields.io/badge/Type-SwitchParameter-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) ![Foo](https://img.shields.io/badge/DefaultValue-False-Blue?color=5547a8)\
-The IncludeAllTenants value sent to the CIPP API.
+Also return the templates stored for all tenants. Without it only the tenant's own templates are returned.
 
   ## **-GUID**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-The GUID value sent to the CIPP API.
+Return only the template with this GUID.
 
   ## **-CustomerTenantID**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
-The customer tenant domain or GUID to query.
+The tenant to list templates for (domain or GUID). Use 'AllTenants' to list only the templates stored for all tenants.
 
  #### EXAMPLE 1
 ```powershell
-Get-CIPPJITAdminTemplates -IncludeAllTenants '<IncludeAllTenants>' -GUID '<GUID>' -CustomerTenantID '<CustomerTenantID>'
+PS > Get-CIPPJITAdminTemplates -CustomerTenantID 'contoso.onmicrosoft.com'
+```
+ #### EXAMPLE 2
+```powershell
+PS > Get-CIPPJITAdminTemplates -CustomerTenantID 'contoso.onmicrosoft.com' -IncludeAllTenants -GUID '4efa8774-e77c-47b9-84d8-53e139b37b49'
 ```
 
