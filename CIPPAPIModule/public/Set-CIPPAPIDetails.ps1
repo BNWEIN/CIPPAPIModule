@@ -54,14 +54,14 @@
 function Set-CIPPAPIDetails {
     [CmdletBinding(DefaultParameterSetName = 'Credentials')]
     param(
-        [Parameter(Mandatory = $true, ParameterSetName = 'Credentials')]
+        [Parameter(Mandatory = $true, Position = 0, ParameterSetName = 'Credentials')]
         [string]$CIPPClientID,
-        [Parameter(Mandatory = $true, ParameterSetName = 'Credentials')]
+        [Parameter(Mandatory = $true, Position = 1, ParameterSetName = 'Credentials')]
         [String]$CIPPClientSecret,
-        [Parameter(Mandatory = $true, ParameterSetName = 'Credentials')]
-        [Parameter(ParameterSetName = 'LocalDev')]
+        [Parameter(Mandatory = $true, Position = 2, ParameterSetName = 'Credentials')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'LocalDev')]
         [String]$CIPPAPIUrl,
-        [Parameter(Mandatory = $true, ParameterSetName = 'Credentials')]
+        [Parameter(Mandatory = $true, Position = 3, ParameterSetName = 'Credentials')]
         [String]$TenantID,
         [Parameter(Mandatory = $true, ParameterSetName = 'LocalDev')]
         [switch]$LocalDev,
@@ -72,14 +72,15 @@ function Set-CIPPAPIDetails {
         Test-CIPPAPIModuleUpdate
     }
 
+    # Drop any cached token: it belongs to the previous URL/credentials
+    $script:AuthHeader = @{}
+    $script:ExpiresIn = $null
+    $script:ExpiryDateTime = $null
+
     $script:LocalDev = $LocalDev.IsPresent
     if ($LocalDev) {
         Write-Verbose 'Using local CIPP dev stack, no authentication'
         $script:CIPPAPIUrl = if ($CIPPAPIUrl) { $CIPPAPIUrl } else { 'http://localhost:5196' }
-        # Drop any cached token so a later credentialed call reconnects
-        $script:AuthHeader = @{}
-        $script:ExpiresIn = $null
-        $script:ExpiryDateTime = $null
         return
     }
 

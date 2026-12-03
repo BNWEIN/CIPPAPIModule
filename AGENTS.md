@@ -24,7 +24,7 @@ Import-Module ./CIPPAPIModule/CIPPAPIModule.psm1 -Force
 # Reload after an edit: the same import again (~5s, re-reads every file). It
 # resets the connection, so run Set-CIPPAPIDetails again afterwards.
 # Quicker for one public function: dot-source just that file
-. ./CIPPAPIModule/public/Identity/Get-CIPPUsers.ps1
+. ./CIPPAPIModule/public/Identity/Administration/Users/Get-CIPPUsers.ps1
 
 # Test manually against a local CIPP dev stack (http://localhost:5196, no credentials).
 # The stack talks to real tenants: live-run read functions only, unless asked otherwise
