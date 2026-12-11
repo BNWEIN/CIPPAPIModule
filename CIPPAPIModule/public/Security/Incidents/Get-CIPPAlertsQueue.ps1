@@ -3,7 +3,7 @@
 Retrieves the alerts from the queue.
 
 .DESCRIPTION
-The Get-CIPPAlertsQueue function retrieves a list of alerts from the queue for a specific customer identified by their tenant ID.
+The Get-CIPPAlertsQueue function retrieves the configured alert rules (audit log webhook rules and scheduled alert tasks) through the CIPP API endpoint /api/ListAlertsQueue. It takes no tenant: the results cover every tenant the caller is allowed to see.
 
 .EXAMPLE
 Get-CIPPAlertsQueue
@@ -15,12 +15,9 @@ Requires appropriate permissions to access queue information.
 
 function Get-CIPPAlertsQueue {
     [CmdletBinding()]
-    Param(
-        [Parameter(Mandatory = $true)]
-        [string]$CustomerTenantID
-    )
+    Param()
 
-    Write-Verbose "Getting Alerts Queue for customer: $CustomerTenantID"
+    Write-Verbose 'Getting Alerts Queue'
     $endpoint = '/api/ListAlertsQueue'
     $params = @{
     }

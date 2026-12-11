@@ -29,12 +29,14 @@
 function Invoke-CIPPPreFlightCheck {
     [CmdletBinding()]
     param ()
+    # Local dev stack (Set-CIPPAPIDetails -LocalDev) needs no credentials or token
+    if ($script:LocalDev) { return }
+
     if ($null -eq $Script:CIPPClientID -or 
         $null -eq $Script:CIPPClientSecret -or 
         $null -eq $Script:CIPPAPIUrl -or 
         $null -eq $Script:TenantID) {
         throw 'Cannot continue: CIPP API information not found. Please run Set-CIPPAPIDetails before connecting to the API.'
-        break
     }
 
     # Check token expiry and refresh if needed

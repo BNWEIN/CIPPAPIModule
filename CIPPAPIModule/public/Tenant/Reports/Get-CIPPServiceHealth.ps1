@@ -12,18 +12,22 @@ Specifies the ID of the customer tenant where the operation will be performed. U
 When specified, retrieves service health information for all tenants.
 
 .PARAMETER DisplayName
-When querying a specific tenant, specifies the display name of the tenant. Required when CustomerTenantID is not 'AllTenants'.
+When querying a specific tenant, the tenant name to show in the TenantName column of the results. Optional, the column is empty without it. Ignored for 'AllTenants'.
 
 .PARAMETER DefaultDomainName
-When querying a specific tenant, specifies the default domain name of the tenant. Required when CustomerTenantID is not 'AllTenants'.
+When querying a specific tenant, the domain to show in the DefaultDomainName column of the results. Optional, the column is empty without it. Ignored for 'AllTenants'.
 
 .EXAMPLE
 Get-CIPPServiceHealth -CustomerTenantID "AllTenants"
 Returns active service health issues for all tenants.
 
 .EXAMPLE
-Get-CIPPServiceHealth -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -DisplayName "Contoso" -DefaultDomainName "contoso.onmicrosoft.com"
+Get-CIPPServiceHealth -CustomerTenantID "contoso.onmicrosoft.com"
 Returns active service health issues for the specified tenant.
+
+.EXAMPLE
+Get-CIPPServiceHealth -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -DisplayName "Contoso" -DefaultDomainName "contoso.onmicrosoft.com"
+Returns active service health issues for the specified tenant, labelled with its name and domain.
 
 .NOTES
 Requires Tenant.Administration.Read permissions.
@@ -51,16 +55,13 @@ function Get-CIPPServiceHealth {
     }
 
     Write-Verbose "Getting service health information for tenant $CustomerTenantID"
-    if ($CustomerTenantID -ne 'AllTenants' -and (-not $DisplayName -or -not $DefaultDomainName)) {
-        throw 'DisplayName and DefaultDomainName are required when querying a specific tenant'
-    }
 
     $endpoint = '/api/ListServiceHealth'
     $params = @{
-        tenantFilter      = $CustomerTenantID
-        displayName       = $DisplayName
-        defaultDomainName = $DefaultDomainName
+        tenantFilter = $CustomerTenantID
     }
+    if ($PSBoundParameters.ContainsKey('DisplayName')) { $params.displayName = $DisplayName }
+    if ($PSBoundParameters.ContainsKey('DefaultDomainName')) { $params.defaultDomainName = $DefaultDomainName }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Method GET
 }

@@ -14,7 +14,7 @@ Specifies the ID of the customer tenant where the operation will be performed. T
 Optional. Specifies the device ID to retrieve details for.
 
   ## **-DeviceName**
-> ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
+> ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
 Optional. Specifies the device name to search for.
 
   ## **-DeviceSerial**
@@ -28,5 +28,9 @@ PS > Get-CIPPDeviceDetails -CustomerTenantID "12345678-1234-1234-1234-1234567890
  #### EXAMPLE 2
 ```powershell
 PS > Get-CIPPDeviceDetails -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -DeviceName "LAPTOP-XYZ" -DeviceSerial "ABC123"
+```
+ #### EXAMPLE 3
+```powershell
+PS > Get-CIPPDeviceDetails -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -DeviceSerial "ABC123"
 ```
 

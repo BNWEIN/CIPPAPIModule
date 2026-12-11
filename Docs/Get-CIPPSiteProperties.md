@@ -10,8 +10,8 @@ Retrieves data from the CIPP API endpoint /api/ListSiteProperties.
 The customer tenant domain or GUID to query.
 
   ## **-SiteURL**
-> ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-The SiteURL value sent to the CIPP API.
+> ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
+The URL of the SharePoint site to query. Required by the backend.
 
  #### EXAMPLE 1
 ```powershell

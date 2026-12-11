@@ -6,22 +6,22 @@
     Retrieves data from the CIPP API endpoint /api/ListGDAPRelationships.
 
 .PARAMETER ID
-    The ID value sent to the CIPP API.
+    The relationship ID to return. Returns that single relationship instead of the list.
 
-.PARAMETER StandardsExcludeAllTenants
-    The StandardsExcludeAllTenants value sent to the CIPP API.
+.PARAMETER Filter
+    OData filter applied to the relationship list (sent as $filter), for example "status eq 'active'".
 
-.PARAMETER IgnoreMissingRoles
-    The IgnoreMissingRoles value sent to the CIPP API.
-
-.PARAMETER RemapRoles
-    The RemapRoles value sent to the CIPP API.
-
-.PARAMETER GDAPRoles
-    The GDAPRoles value sent to the CIPP API.
+.PARAMETER Top
+    Page size of the Graph request (sent as $top). Defaults to 300 server-side. CIPP follows the paging, so it does not limit the number of relationships returned.
 
 .EXAMPLE
-    Get-CIPPGDAPRelationships -ID '<ID>' -StandardsExcludeAllTenants '<StandardsExcludeAllTenants>' -IgnoreMissingRoles '<IgnoreMissingRoles>' -RemapRoles '<RemapRoles>' -GDAPRoles '<GDAPRoles>'
+    Get-CIPPGDAPRelationships
+
+.EXAMPLE
+    Get-CIPPGDAPRelationships -ID '<ID>'
+
+.EXAMPLE
+    Get-CIPPGDAPRelationships -Filter "status eq 'active'" -Top 50
 #>
 function Get-CIPPGDAPRelationships {
     [CmdletBinding()]
@@ -30,16 +30,10 @@ function Get-CIPPGDAPRelationships {
         [string]$ID,
 
         [Parameter(Mandatory = $false)]
-        [string]$StandardsExcludeAllTenants,
+        [string]$Filter,
 
         [Parameter(Mandatory = $false)]
-        [switch]$IgnoreMissingRoles,
-
-        [Parameter(Mandatory = $false)]
-        [switch]$RemapRoles,
-
-        [Parameter(Mandatory = $false)]
-        [string]$GDAPRoles
+        [int]$Top
 
     )
 
@@ -50,12 +44,8 @@ function Get-CIPPGDAPRelationships {
         id                         = $ID
     }
 
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('StandardsExcludeAllTenants')) { $body['standardsExcludeAllTenants'] = $StandardsExcludeAllTenants }
-    if ($PSBoundParameters.ContainsKey('IgnoreMissingRoles')) { $body['ignoreMissingRoles'] = $IgnoreMissingRoles.IsPresent }
-    if ($PSBoundParameters.ContainsKey('RemapRoles')) { $body['remapRoles'] = $RemapRoles.IsPresent }
-    if ($PSBoundParameters.ContainsKey('GDAPRoles')) { $body['gdapRoles'] = $GDAPRoles }
-    if ($PSBoundParameters.ContainsKey('ID')) { $body['id'] = $ID }
+    if ($PSBoundParameters.ContainsKey('Filter')) { $params['$filter'] = $Filter }
+    if ($PSBoundParameters.ContainsKey('Top')) { $params['$top'] = $Top }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

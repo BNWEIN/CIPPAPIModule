@@ -12,14 +12,24 @@ Guidelines for AI coding agents working on this PowerShell module for the CIPP A
 ## Build & Test Commands
 
 ```powershell
-# Install dependencies and build
+# Release packaging only (publish.yml on a tag, .deploy/AutoBots-RollOut.ps1).
+# Not part of the dev loop: develop and test from source, never from Output/
 Install-Module ModuleBuilder -Force
 Build-Module -SemVer "1.0.0"
 
-# Import for testing (from source)
-Import-Module ./CIPPAPIModule/CIPPAPIModule.psd1 -Force
+# Import for testing (from source). The .psm1, not the .psd1: the source
+# manifest has an empty FunctionsToExport, only the release build fills it
+Import-Module ./CIPPAPIModule/CIPPAPIModule.psm1 -Force
 
-# Test manually
+# Reload after an edit: the same import again (~5s, re-reads every file). It
+# resets the connection, so run Set-CIPPAPIDetails again afterwards.
+# Quicker for one public function: dot-source just that file
+. ./CIPPAPIModule/public/Identity/Administration/Users/Get-CIPPUsers.ps1
+
+# Test manually against a local CIPP dev stack (http://localhost:5196, no credentials).
+# The stack talks to real tenants: live-run read functions only, unless asked otherwise
+Set-CIPPAPIDetails -LocalDev -SkipVersionCheck
+# ...or against a hosted instance
 Set-CIPPAPIDetails -CIPPClientID "id" -CIPPClientSecret "secret" `
                    -CIPPAPIUrl "https://your-cipp.azurewebsites.net" -TenantID "tenant"
 Test-CIPPApiConnection

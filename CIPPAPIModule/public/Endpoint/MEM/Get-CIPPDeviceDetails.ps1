@@ -25,6 +25,10 @@ Returns detailed information for the specified device ID.
 Get-CIPPDeviceDetails -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -DeviceName "LAPTOP-XYZ" -DeviceSerial "ABC123"
 Searches for a device by both name and serial number.
 
+.EXAMPLE
+Get-CIPPDeviceDetails -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -DeviceSerial "ABC123"
+Searches for a device by serial number alone.
+
 .NOTES
 Requires Identity.Device.Read permissions.
 At least one search parameter (DeviceID, DeviceName, or DeviceSerial) must be provided.
@@ -45,7 +49,7 @@ function Get-CIPPDeviceDetails {
         [Parameter(Mandatory = $true, ParameterSetName = 'ById')]
         [string]$DeviceID,
 
-        [Parameter(Mandatory = $true, ParameterSetName = 'ByNameOrSerial', Position = 0)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByNameOrSerial', Position = 0)]
         [string]$DeviceName,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByNameOrSerial')]

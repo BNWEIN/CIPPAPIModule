@@ -6,13 +6,19 @@
     Retrieves data from the CIPP API endpoint /api/ListGeneratedReports.
 
 .PARAMETER ReportGUID
-    The ReportGUID value sent to the CIPP API.
+    Returns one report, including its blocks and settings. The tenant is ignored when this is set.
 
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
+    The customer tenant domain or GUID to list reports for. Omit it to list the reports of every tenant.
 
 .EXAMPLE
-    Get-CIPPGeneratedReports -ReportGUID '<ReportGUID>' -CustomerTenantID '<CustomerTenantID>'
+    Get-CIPPGeneratedReports
+
+.EXAMPLE
+    Get-CIPPGeneratedReports -CustomerTenantID 'contoso.onmicrosoft.com'
+
+.EXAMPLE
+    Get-CIPPGeneratedReports -ReportGUID '<ReportGUID>'
 #>
 function Get-CIPPGeneratedReports {
     [CmdletBinding()]
@@ -20,7 +26,7 @@ function Get-CIPPGeneratedReports {
         [Parameter(Mandatory = $false)]
         [string]$ReportGUID,
 
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $false)]
         [string]$CustomerTenantID
 
     )
@@ -28,10 +34,9 @@ function Get-CIPPGeneratedReports {
     Write-Verbose 'Retrieving ListGeneratedReports from the CIPP API'
 
     $endpoint = '/api/ListGeneratedReports'
-    $params = @{
-        ReportGUID                 = $ReportGUID
-        tenantFilter               = $CustomerTenantID
-    }
+    $params = @{}
+    if ($PSBoundParameters.ContainsKey('ReportGUID')) { $params['ReportGUID'] = $ReportGUID }
+    if ($PSBoundParameters.ContainsKey('CustomerTenantID')) { $params['tenantFilter'] = $CustomerTenantID }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

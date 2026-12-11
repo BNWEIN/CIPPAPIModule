@@ -1,21 +1,21 @@
 <#
 .SYNOPSIS
-    Lists default templates for new user creation, including default domain, usage location, and license assignments.
-
+    Lists new user default templates.
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListNewUserDefaults.
-
-.PARAMETER IncludeAllTenants
-    The IncludeAllTenants value sent to the CIPP API.
-
+    Lists the default templates for new user creation (default domain, usage location, licenses and so on) via
+    the CIPP API endpoint /api/ListNewUserDefaults. Returns the templates stored for the tenant, plus the
+    templates stored for all tenants when -IncludeAllTenants is set.
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
-
+    The tenant to list templates for (domain or GUID). Use 'AllTenants' to list only the templates stored for
+    all tenants.
+.PARAMETER IncludeAllTenants
+    Also return the templates stored for all tenants. Without it only the tenant's own templates are returned.
 .PARAMETER ID
-    The ID value sent to the CIPP API.
-
+    Return only the template with this GUID.
 .EXAMPLE
-    Get-CIPPNewUserDefaults -IncludeAllTenants '<IncludeAllTenants>' -CustomerTenantID '<CustomerTenantID>' -ID '<ID>'
+    Get-CIPPNewUserDefaults -CustomerTenantID 'contoso.onmicrosoft.com'
+.EXAMPLE
+    Get-CIPPNewUserDefaults -CustomerTenantID 'contoso.onmicrosoft.com' -IncludeAllTenants -ID '70f93ad2-40d3-45cd-acac-8b84e25680af'
 #>
 function Get-CIPPNewUserDefaults {
     [CmdletBinding()]
@@ -28,20 +28,16 @@ function Get-CIPPNewUserDefaults {
 
         [Parameter(Mandatory = $false)]
         [string]$ID
-
     )
 
-    Write-Verbose 'Retrieving ListNewUserDefaults from the CIPP API'
+    Write-Verbose "Getting new user default templates for tenant $CustomerTenantID"
 
     $endpoint = '/api/ListNewUserDefaults'
+    # includeAllTenants is sent either way: the backend includes the all-tenants templates unless it reads False
     $params = @{
-        includeAllTenants          = $IncludeAllTenants.IsPresent
-        tenantFilter               = $CustomerTenantID
-        ID                         = $ID
+        TenantFilter      = $CustomerTenantID
+        includeAllTenants = $IncludeAllTenants.IsPresent
+        ID                = $ID
     }
-
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('IncludeAllTenants')) { $body['includeAllTenants'] = $IncludeAllTenants.IsPresent }
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

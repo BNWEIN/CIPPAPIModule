@@ -20,6 +20,18 @@
 .PARAMETER UseReportDB
     When specified, retrieves the groups list from the CIPP report database cache instead of live Microsoft Graph data. Only applies to the list view (when no -GroupID, -Members, or -Owners is supplied). Use 'AllTenants' with this switch for cached cross-tenant data.
 
+.PARAMETER GroupType
+    The type of the group named by -GroupID. Used to pick the owners lookup (Exchange for Distribution List and Mail-Enabled Security) and to add the Exchange settings (allowExternal, sendCopies, emailAddresses) to the group details. It does not filter the group list.
+
+.PARAMETER SendPermissions
+    Switch parameter. With -GroupID and a mail-enabled -GroupType, also returns who holds Send As and Send on Behalf on the group.
+
+.PARAMETER ExpandMembers
+    Switch parameter. List view only: expands each group's members inline (adds membersCsv). Takes precedence over -ExpandOwners.
+
+.PARAMETER ExpandOwners
+    Switch parameter. List view only: expands each group's owners inline (adds hasOwner). Ignored when -ExpandMembers is also set.
+
 .EXAMPLE
     Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778"
     Retrieves all groups for the specified customer tenant.
@@ -39,6 +51,14 @@
 .EXAMPLE
     Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -GroupID "abcdefg" -Owners
     Retrieves the owners of the specified group.
+
+.EXAMPLE
+    Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -GroupID "abcdefg" -GroupType "Distribution List" -Owners -SendPermissions
+    Retrieves the details and owners of the specified distribution list, including its Send As and Send on Behalf holders.
+
+.EXAMPLE
+    Get-CIPPGroups -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -ExpandMembers
+    Retrieves all groups with each group's members expanded inline.
 #>
 function Get-CIPPGroups {
     [CmdletBinding()]
@@ -52,12 +72,23 @@ function Get-CIPPGroups {
         [Parameter(Mandatory = $false)]
         [switch]$Owners,
         [Parameter(Mandatory = $false)]
-        [switch]$UseReportDB
+        [switch]$UseReportDB,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('Microsoft 365', 'Distribution List', 'Mail-Enabled Security', 'Security')]
+        [string]$GroupType,
+        [Parameter(Mandatory = $false)]
+        [switch]$SendPermissions,
+        [Parameter(Mandatory = $false)]
+        [switch]$ExpandMembers,
+        [Parameter(Mandatory = $false)]
+        [switch]$ExpandOwners
     )
 
     # Validate parameters
-    if (-not $GroupID -and ($Members.IsPresent -or $Owners.IsPresent)) {
-        throw 'Parameter combination is not valid. Please provide a GroupID when using Members or Owners switches.'
+    if (-not $GroupID -and ($Members.IsPresent -or $Owners.IsPresent -or $GroupType -or $SendPermissions.IsPresent)) {
+        throw 'Parameter combination is not valid. Please provide a GroupID when using Members, Owners, GroupType or SendPermissions.'
+    } elseif ($SendPermissions.IsPresent -and $GroupType -notin 'Microsoft 365', 'Distribution List', 'Mail-Enabled Security') {
+        throw 'Parameter combination is not valid. -SendPermissions needs a mail-enabled -GroupType (Microsoft 365, Distribution List or Mail-Enabled Security).'
     } elseif (-not $GroupID) {
         Write-Verbose "Getting all Groups for tenant $CustomerTenantID"
     } elseif ($Members.IsPresent -eq $false -and $Owners.IsPresent -eq $false) {
@@ -78,6 +109,10 @@ function Get-CIPPGroups {
         owners       = $Owners.IsPresent ? $true : $null
         UseReportDB  = $UseReportDB.IsPresent
     }
+    if ($PSBoundParameters.ContainsKey('GroupType')) { $Params.groupType = $GroupType }
+    if ($SendPermissions.IsPresent) { $Params.sendPermissions = $true }
+    if ($ExpandMembers.IsPresent) { $Params.expandMembers = $true }
+    if ($ExpandOwners.IsPresent) { $Params.expandOwners = $true }
 
     Invoke-CIPPRestMethod -Endpoint $Endpoint -Params $Params
 }

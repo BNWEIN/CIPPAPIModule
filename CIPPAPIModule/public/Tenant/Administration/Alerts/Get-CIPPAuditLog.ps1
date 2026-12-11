@@ -20,6 +20,7 @@ The end date for filtering logs. Accepts DateTime object.
 .PARAMETER RelativeTime
 A timespan object specifying a relative time period to retrieve logs from.
 Will be converted to format: Xd (days), Xh (hours), or Xm (minutes).
+Only sent when specified. When given, the backend uses it instead of StartDate/EndDate.
 
 .EXAMPLE
 Get-CIPPAuditLog -CustomerTenantID "12345678-1234-1234-1234-1234567890AB"
@@ -68,23 +69,24 @@ function Get-CIPPAuditLog {
 
     Write-Verbose "Getting audit logs for tenant $CustomerTenantID"
 
-    # Convert relative time to expected input format
-    if ($RelativeTime.Days -ne 0) {
-        $RelativeTimeFormatted = "$($RelativeTime.Days)d"
-    } elseif ($RelativeTime.Hours -ne 0) {
-        $RelativeTimeFormatted = "$($RelativeTime.Hours)h"
-    } elseif ($RelativeTime.Minutes -ne 0) {
-        $RelativeTimeFormatted = "$($RelativeTime.Minutes)m"
-    } else {
-        Write-Warning 'No valid relative time specified. Defaulting to last 2 days.'
-        $RelativeTimeFormatted = '2d'
-    }
-
     $endpoint = '/api/ListAuditLogs'
     $params = @{
         tenantFilter = $CustomerTenantID
         LogId        = $LogID
-        RelativeTime = $RelativeTimeFormatted
+    }
+
+    # Convert relative time to expected input format. The backend ignores StartDate/EndDate when RelativeTime is sent
+    if ($PSBoundParameters.ContainsKey('RelativeTime')) {
+        if ($RelativeTime.Days -ne 0) {
+            $params['RelativeTime'] = "$($RelativeTime.Days)d"
+        } elseif ($RelativeTime.Hours -ne 0) {
+            $params['RelativeTime'] = "$($RelativeTime.Hours)h"
+        } elseif ($RelativeTime.Minutes -ne 0) {
+            $params['RelativeTime'] = "$($RelativeTime.Minutes)m"
+        } else {
+            Write-Warning 'No valid relative time specified. Defaulting to last 2 days.'
+            $params['RelativeTime'] = '2d'
+        }
     }
     if ($null -ne $StartDate) {
         $params['StartDate'] = (ConvertTo-UnixTime $StartDate)

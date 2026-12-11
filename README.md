@@ -36,6 +36,12 @@ The first and probably most important requirement for this module is getting it 
 Set-CIPPAPIDetails -CIPPClientID "YourClientIDGoesHere" -CIPPClientSecret "YourClientSecretGoesHere" -CIPPAPIUrl "https://your.cipp.apiurl" -TenantID "YourTenantID"
 ```
 
+Developing against a local CIPP dev stack? It needs no credentials:
+
+```powershell
+Set-CIPPAPIDetails -LocalDev   # http://localhost:5196, override with -CIPPAPIUrl
+```
+
 2. Test your first call to the API
 
 ```powershell

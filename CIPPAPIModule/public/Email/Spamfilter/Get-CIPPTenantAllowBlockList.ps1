@@ -8,9 +8,16 @@ The Get-CIPPTenantAllowBlockList function retrieves all allow/block list items f
 .PARAMETER CustomerTenantID
 Specifies the ID of the customer tenant where the operation will be performed. This parameter is mandatory for proper data isolation and multi-tenancy compliance.
 
+.PARAMETER UseReportDB
+Read the entries from the CIPP reporting database cache instead of live Exchange. Much faster, especially for many tenants. AllTenants is always served from the cache.
+
 .EXAMPLE
 Get-CIPPTenantAllowBlockList -CustomerTenantID "12345678-1234-1234-1234-1234567890AB"
 Returns all allow/block list entries (senders, URLs, and file hashes) for the specified tenant.
+
+.EXAMPLE
+Get-CIPPTenantAllowBlockList -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -UseReportDB
+Returns the cached allow/block list entries for the specified tenant from the reporting database.
 
 .NOTES
 Requires Exchange.SpamFilter.Read permissions.
@@ -24,7 +31,10 @@ function Get-CIPPTenantAllowBlockList {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
-        [string]$CustomerTenantID
+        [string]$CustomerTenantID,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$UseReportDB
     )
 
     Write-Verbose "Getting tenant allow/block list items for tenant $CustomerTenantID"
@@ -33,6 +43,7 @@ function Get-CIPPTenantAllowBlockList {
     $params = @{
         tenantFilter = $CustomerTenantID
     }
+    if ($UseReportDB.IsPresent) { $params['UseReportDB'] = $true }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Method GET
 }

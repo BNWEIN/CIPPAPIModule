@@ -1,18 +1,22 @@
 <#
 .SYNOPSIS
-    Lists tests for a tenant, optionally filtered by report ID.
-
+    Lists the test results of a tenant.
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListTests.
-
-.PARAMETER ReportID
-    The ReportID value sent to the CIPP API.
-
+    Lists the test results of a tenant via the CIPP API endpoint /api/ListTests, with pass/fail counts per test
+    type (Identity, Devices, Custom) and the tenant's Secure Score, MFA state and license data. -ReportID limits
+    the results to the tests of one report; -SummaryOnly returns only the counts.
 .PARAMETER CustomerTenantID
-    The customer tenant domain or GUID to query.
-
+    The tenant to list test results for (domain or GUID).
+.PARAMETER ReportID
+    Return only the tests that belong to this report, for example 'cis' (see the ListTestReports endpoint for
+    the ids). An unknown id returns no test results.
+.PARAMETER SummaryOnly
+    Return only the per-type test counts (TenantFilter and TestCounts), without the individual results, Secure
+    Score, MFA state or license data.
 .EXAMPLE
-    Get-CIPPTests -ReportID '<ReportID>' -CustomerTenantID '<CustomerTenantID>'
+    Get-CIPPTests -CustomerTenantID 'contoso.onmicrosoft.com'
+.EXAMPLE
+    Get-CIPPTests -CustomerTenantID 'contoso.onmicrosoft.com' -ReportID 'cis' -SummaryOnly
 #>
 function Get-CIPPTests {
     [CmdletBinding()]
@@ -21,21 +25,19 @@ function Get-CIPPTests {
         [string]$ReportID,
 
         [Parameter(Mandatory = $true)]
-        [string]$CustomerTenantID
+        [string]$CustomerTenantID,
 
+        [Parameter(Mandatory = $false)]
+        [switch]$SummaryOnly
     )
 
-    Write-Verbose 'Retrieving ListTests from the CIPP API'
+    Write-Verbose "Getting test results for tenant $CustomerTenantID"
 
     $endpoint = '/api/ListTests'
     $params = @{
-        reportId                   = $ReportID
-        tenantFilter               = $CustomerTenantID
+        tenantFilter = $CustomerTenantID
+        reportId     = $ReportID
     }
-
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('ReportID')) { $body['reportId'] = $ReportID }
-    $body['tenantFilter'] = $CustomerTenantID
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    if ($SummaryOnly) { $params.summaryOnly = $true }
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

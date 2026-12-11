@@ -3,34 +3,18 @@
     ListAvailableTests.
 
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListAvailableTests.
-
-.PARAMETER Name
-    The Name value sent to the CIPP API.
-
-.PARAMETER Description
-    The Description value sent to the CIPP API.
+    Retrieves data from the CIPP API endpoint /api/ListAvailableTests: the catalogue of compliance tests CIPP can run (IdentityTests, DevicesTests and CustomTests), not their results.
 
 .EXAMPLE
-    Get-CIPPAvailableTests -Name '<Name>' -Description '<Description>'
+    Get-CIPPAvailableTests
 #>
 function Get-CIPPAvailableTests {
     [CmdletBinding()]
-    param (
-        [Parameter(Mandatory = $false)]
-        [string]$Name,
-
-        [Parameter(Mandatory = $false)]
-        [string]$Description
-
-    )
+    param ()
 
     Write-Verbose 'Retrieving ListAvailableTests from the CIPP API'
 
     $endpoint = '/api/ListAvailableTests'
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('Name')) { $body['name'] = $Name }
-    if ($PSBoundParameters.ContainsKey('Description')) { $body['description'] = $Description }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint
 }

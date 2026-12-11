@@ -9,11 +9,18 @@ The Get-CIPPLocalAdminPassword function retrieves the local admin password for a
 The ID of the customer tenant.
 
 .PARAMETER guid
-The GUID of the computer for which to retrieve the local admin password.
+The GUID of the computer for which to retrieve the local admin password: the Entra device ID for Windows, the Intune managed device ID for macOS.
+
+.PARAMETER Platform
+The device platform: Windows or macOS. Defaults to Windows server-side.
 
 .EXAMPLE
 Get-CIPPLocalAdminPassword -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -guid "abcdefg"
 This example retrieves the local admin password for the computer with the specified GUID in the CIPP project.
+
+.EXAMPLE
+Get-CIPPLocalAdminPassword -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -guid "01234567-89ab-cdef-0123-456789abcdef" -Platform macOS
+This example retrieves the macOS LAPS password for the Intune managed device with the specified ID.
 
 .INPUTS
 None.
@@ -35,7 +42,10 @@ Function Get-CIPPLocalAdminPassword {
         [Parameter(Mandatory = $true)]
         [string]$CustomerTenantID,
         [Parameter(Mandatory = $true)]
-        [guid]$GUID
+        [guid]$GUID,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('Windows', 'macOS')]
+        [string]$Platform
     )
 
     Write-Verbose "Getting local admin password for computer: $GUID"
@@ -44,8 +54,9 @@ Function Get-CIPPLocalAdminPassword {
     $endpoint = '/api/ExecGetLocalAdminPassword'
     $Body = @{
         tenantFilter = $CustomerTenantID
-        GUID         = $GUID 
+        GUID         = $GUID
     }
-    
+    if ($PSBoundParameters.ContainsKey('Platform')) { $Body.Platform = $Platform }
+
     Invoke-CIPPRestMethod -Endpoint $endpoint -Method POST -Body $Body
 }

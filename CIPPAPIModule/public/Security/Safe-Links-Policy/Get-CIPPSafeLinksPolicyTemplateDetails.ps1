@@ -1,33 +1,26 @@
 <#
 .SYNOPSIS
-    This function retrieves details for a specific Safe Links policy template.
-
+    Gets a Safe Links policy template.
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListSafeLinksPolicyTemplateDetails.
-
+    Gets one stored Safe Links policy template by its GUID via the CIPP API endpoint
+    /api/ListSafeLinksPolicyTemplateDetails. The template is in the Results property.
 .PARAMETER ID
-    The ID value sent to the CIPP API.
-
+    GUID of the template.
 .EXAMPLE
-    Get-CIPPSafeLinksPolicyTemplateDetails -ID '<ID>'
+    Get-CIPPSafeLinksPolicyTemplateDetails -ID '6b1f8f1e-3a4c-4d2b-9e5f-7c8d9a0b1c2d'
 #>
 function Get-CIPPSafeLinksPolicyTemplateDetails {
     [CmdletBinding()]
     param (
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $true)]
         [string]$ID
-
     )
 
-    Write-Verbose 'Retrieving ListSafeLinksPolicyTemplateDetails from the CIPP API'
+    Write-Verbose "Getting Safe Links policy template $ID"
 
     $endpoint = '/api/ListSafeLinksPolicyTemplateDetails'
     $params = @{
-        ID                         = $ID
+        ID = $ID
     }
-
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('ID')) { $body['ID'] = $ID }
-
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params -Body $body -Method POST
+    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

@@ -1,16 +1,13 @@
 <#
 .SYNOPSIS
-Retrieves the Known IP Database for a specific customer tenant.
+Retrieves the Known IP Database.
 
 .DESCRIPTION
-The Get-CIPPKnownIPDB function retrieves the Known IP Database for a specific customer tenant by making a REST API call to the "/api/listknownipdb" endpoint.
-
-.PARAMETER CustomerTenantID
-Specifies the ID of the customer tenant for which to retrieve the Known IP Database.
+The Get-CIPPKnownIPDB function retrieves every entry in the CIPP Known IP Database by making a REST API call to the "/api/listknownipdb" endpoint. The database is not tenant-scoped.
 
 .EXAMPLE
-Get-CIPPKnownIPDB -CustomerTenantID "12345678"
-Retrieves the Known IP Database for the customer tenant with ID "12345678".
+Get-CIPPKnownIPDB
+Retrieves the Known IP Database.
 
 .INPUTS
 None.
@@ -26,15 +23,9 @@ Invoke-CIPPRestMethod
 #>
 function Get-CIPPKnownIPDB {
     [CmdletBinding()]
-    Param(
-        [Parameter(Mandatory = $false)]
-        [string]$CustomerTenantID
-    )
+    Param()
 
-    Write-Verbose "Getting Known IP Database for $CustomerTenantID"
+    Write-Verbose 'Getting Known IP Database'
     $endpoint = '/api/listknownipdb'
-    $params = @{
-        tenantFilter = $CustomerTenantID
-    }
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
+    Invoke-CIPPRestMethod -Endpoint $endpoint
 }
