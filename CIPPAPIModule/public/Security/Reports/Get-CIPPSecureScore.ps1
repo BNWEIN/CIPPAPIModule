@@ -11,26 +11,46 @@ control profile metadata (title, threats, compliance frameworks).
 .PARAMETER CustomerTenantID
 The unique identifier of the customer tenant for which the secure score is retrieved.
 
+.PARAMETER UseReportDB
+Read the score and control profiles from the CIPP reporting database (/api/ListDBCache) instead of
+querying Microsoft Graph live. Faster and not subject to Graph throttling, but only as fresh as the
+last CIPP cache run (see CreatedDateTime), and History holds every cached snapshot instead of 7.
+
 .EXAMPLE
 Get-CIPPSecureScore -CustomerTenantID "contoso.onmicrosoft.com"
+
+.EXAMPLE
+Get-CIPPSecureScore -CustomerTenantID "contoso.onmicrosoft.com" -UseReportDB
 #>
 function Get-CIPPSecureScore {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$CustomerTenantID
+        [string]$CustomerTenantID,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$UseReportDB
     )
 
     Write-Verbose "Getting secure score for $CustomerTenantID."
     $Endpoint = '/api/ListGraphRequest'
+    $CacheEndpoint = '/api/ListDBCache'
 
-    $Scores = (Invoke-CIPPRestMethod -Endpoint $Endpoint -Params @{
-            tenantFilter = $CustomerTenantID
-            Endpoint     = 'security/secureScores'
-            '$count'     = $true
-            noPagination = $true
-            '$top'       = 7
-        }).Results
+    if ($UseReportDB) {
+        # The cache returns its snapshots oldest first; the live call returns newest first.
+        $Scores = (Invoke-CIPPRestMethod -Endpoint $CacheEndpoint -Params @{
+                tenantFilter = $CustomerTenantID
+                type         = 'SecureScore'
+            }).Results | Sort-Object createdDateTime -Descending
+    } else {
+        $Scores = (Invoke-CIPPRestMethod -Endpoint $Endpoint -Params @{
+                tenantFilter = $CustomerTenantID
+                Endpoint     = 'security/secureScores'
+                '$count'     = $true
+                noPagination = $true
+                '$top'       = 7
+            }).Results
+    }
 
     $Latest = $Scores | Select-Object -First 1
     if (-not $Latest) {
@@ -39,12 +59,19 @@ function Get-CIPPSecureScore {
     }
 
     # Profile metadata for control titles/threats/compliance - matched by id == controlName.
-    $Profiles = (Invoke-CIPPRestMethod -Endpoint $Endpoint -Params @{
+    $Profiles = if ($UseReportDB) {
+        (Invoke-CIPPRestMethod -Endpoint $CacheEndpoint -Params @{
+            tenantFilter = $CustomerTenantID
+            type         = 'SecureScoreControlProfiles'
+        }).Results
+    } else {
+        (Invoke-CIPPRestMethod -Endpoint $Endpoint -Params @{
             tenantFilter = $CustomerTenantID
             Endpoint     = 'security/secureScoreControlProfiles'
             '$count'     = $true
             '$top'       = 999
         }).Results
+    }
     $ProfileLookup = @{}
     foreach ($ControlProfile in $Profiles) { $ProfileLookup[$ControlProfile.id] = $ControlProfile }
 

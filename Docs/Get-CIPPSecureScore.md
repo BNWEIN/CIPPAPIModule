@@ -12,8 +12,18 @@ control profile metadata (title, threats, compliance frameworks).
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
 The unique identifier of the customer tenant for which the secure score is retrieved.
 
+## **-UseReportDB**
+> ![Foo](https://img.shields.io/badge/Type-SwitchParameter-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
+Read the score and control profiles from the CIPP reporting database (/api/ListDBCache) instead of
+querying Microsoft Graph live. Faster and not subject to Graph throttling, but only as fresh as the
+last CIPP cache run (see CreatedDateTime), and History holds every cached snapshot instead of 7.
+
  #### EXAMPLE 1
 ```powershell
 PS > Get-CIPPSecureScore -CustomerTenantID "contoso.onmicrosoft.com"
+```
+ #### EXAMPLE 2
+```powershell
+PS > Get-CIPPSecureScore -CustomerTenantID "contoso.onmicrosoft.com" -UseReportDB
 ```
 
