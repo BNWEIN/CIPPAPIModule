@@ -3,7 +3,7 @@
 Sets mailbox forwarding for a user.
 
 .DESCRIPTION
-The Set-CIPPMailboxForwarding function sets mailbox forwarding for a user. It allows you to specify the customer tenant ID, user ID, and various forwarding options such as external and internal email addresses, disabling forwarding, and keeping a copy of forwarded emails.
+The Set-CIPPMailboxForwarding function sets mailbox forwarding for a user. It allows you to specify the customer tenant ID, user ID, and various forwarding options such as external and internal email addresses, disabling forwarding, and keeping a copy of forwarded emails. Specify one of DisableForwarding, ForwardInternalEmailAddress or ForwardExternalEmailAddress. If more than one is given, the first in that order is used.
 
 .PARAMETER CustomerTenantID
 The ID of the customer tenant.
@@ -18,7 +18,7 @@ Specifies whether to disable mailbox forwarding. By default, it is set to $false
 The external email address to forward emails to.
 
 .PARAMETER ForwardInternalEmailAddress
-The internal email address to forward emails to. This parameter accepts an array of email addresses.
+The internal email address to forward emails to.
 
 .PARAMETER KeepCopy
 Specifies whether to keep a copy of forwarded emails. By default, it is set to $false.
@@ -46,12 +46,23 @@ function Set-CIPPMailboxForwarding {
         [bool]$KeepCopy
     )
 
+    $forwardOption = if ($DisableForwarding) {
+        'disabled'
+    } elseif ($ForwardInternalEmailAddress) {
+        'internalAddress'
+    } elseif ($ForwardExternalEmailAddress) {
+        'ExternalAddress'
+    } else {
+        throw 'One of the following parameters must be provided: DisableForwarding, ForwardInternalEmailAddress, ForwardExternalEmailAddress'
+    }
+
     Write-Verbose "Forwarding Mailbox for $UserID to $ForwardExternalEmailAddress $ForwardInternalEmailAddress"
     $endpoint = '/api/ExecEmailForward'
     $body = @{
         tenantFilter      = $CustomerTenantID
+        forwardOption     = $forwardOption
         ForwardExternal   = $ForwardExternalEmailAddress
-        ForwardInternal   = (ConvertTo-FormattedArray -inputArray $ForwardInternalEmailAddress -labelPrefix $ForwardInternalEmailAddress)
+        ForwardInternal   = $ForwardInternalEmailAddress
         KeepCopy          = $KeepCopy
         userid            = $UserID
         disableForwarding = $DisableForwarding

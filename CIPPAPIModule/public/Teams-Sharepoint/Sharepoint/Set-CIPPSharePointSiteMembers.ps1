@@ -53,7 +53,7 @@ function Set-CIPPSharePointSiteMembers {
         URL            = $SiteUrl
         add            = $AddPermission
         GroupId        = $GroupUPN
-        input          = $UserToGiveAccessUPN
+        user           = @{ value = $UserToGiveAccessUPN }
     }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Body $body -Method POST

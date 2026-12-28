@@ -58,13 +58,13 @@ function Set-CIPPMailboxQuota {
 
     if ($ProhibitSendQuota) {
         $body.Add('ProhibitSendQuota', 'true')
-        $body.Input = $ProhibitSendQuota
+        $body.quota = $ProhibitSendQuota
     } elseif ($IssueWarningQuota) {
         $body.Add('IssueWarningQuota', 'true')
-        $body.input = $IssueWarningQuota
+        $body.quota = $IssueWarningQuota
     } elseif ($ProhibitSendReceiveQuota) {
         $body.Add('ProhibitSendReceiveQuota', 'true')
-        $body.input = $ProhibitSendReceiveQuota
+        $body.quota = $ProhibitSendReceiveQuota
     } else {
         throw 'At least one of the following parameters must be provided: ProhibitSendQuota, IssueWarningQuota, ProhibitSendReceiveQuota'
     }

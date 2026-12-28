@@ -27,7 +27,7 @@ The last name of the user.
 The domain of the user.
 
 .PARAMETER AddedAliases
-Additional aliases for the user.
+Additional aliases for the user, as full email addresses. Separate several with a space. CIPP sets the primary address to the user principal name when it adds aliases.
 
 .PARAMETER CopyFrom
 The ID of another user from which to copy the properties.
@@ -177,6 +177,7 @@ function Set-CIPPUser {
         }
         AddToGroups       = $GroupsToAdd
         RemoveFromGroups  = $GroupsToRemove
+        AddedAliases      = ($AddedAliases -split '[\s,]+' -ne '') -join ' '
         CopyFrom          = $CopyFrom
         Country           = $Country ? $Country : $existingUser.Country
         PostalCode        = $PostalCode ? $PostalCode : $existingUser.PostalCode

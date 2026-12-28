@@ -11,7 +11,7 @@ The ID of the customer's tenant.
 
   ## **-CurrentAdminUPN**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
-The UPN (User Principal Name) of the current site admin.
+The UPN (User Principal Name) of the current site admin. This user's access is not changed.
 
   ## **-SiteUrl**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
@@ -19,14 +19,14 @@ The URL of the SharePoint site.
 
   ## **-RemovePermission**
 > ![Foo](https://img.shields.io/badge/Type-Boolean-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) ![Foo](https://img.shields.io/badge/DefaultValue-False-Blue?color=5547a8)\
-Specifies whether to remove the admin permission for the current admin UPN.
+Specifies whether to remove the admin permission from AdditionalAdminUPN. If set to $true, the permission is removed. If set to $false, it is granted.
 
   ## **-AdditionalAdminUPN**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
-The UPN of the additional admin to be added.
+The UPN of the user to add or remove as site admin.
 
  #### EXAMPLE 1
 ```powershell
-PS > Set-CIPPSharePointSiteAdmin -CustomerTenantID "contoso.onmicrosoft.com" -CurrentAdminUPN "admin@contoso.com" -SiteUrl "https://contoso.sharepoint.com/sites/site1" -RemovePermission $true -AdditionalAdminUPN "admin2@contoso.com"
+PS > Set-CIPPSharePointSiteAdmin -CustomerTenantID "contoso.onmicrosoft.com" -CurrentAdminUPN "admin@contoso.com" -SiteUrl "https://contoso.sharepoint.com/sites/site1" -RemovePermission $false -AdditionalAdminUPN "admin2@contoso.com"
 ```
 

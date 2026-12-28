@@ -41,11 +41,10 @@ function Set-CIPPOneDrivePerms {
     Write-Verbose "Giving access to $GiveAccessToUPN on $OneDriveUserUPN's OneDrive."
     $endpoint = '/api/ExecSharePointPerms'
     $body = @{
-        TenantFilter     = $CustomerTenantID
-        UPN              = $OneDriveUserUPN
-        URL              = $SiteUrl
-        RemovePermission = $RemovePermission
-        input            = $GiveAccessToUPN
+        TenantFilter       = $CustomerTenantID
+        UPN                = $OneDriveUserUPN
+        RemovePermission   = $RemovePermission
+        onedriveAccessUser = $GiveAccessToUPN
     }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Body $body -Method POST
