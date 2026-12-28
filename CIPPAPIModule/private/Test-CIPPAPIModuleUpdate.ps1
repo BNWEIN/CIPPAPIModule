@@ -148,14 +148,9 @@ function Test-CIPPAPIModuleUpdate {
     } catch [System.Net.WebException] {
         # Catch specific network errors
         Write-Warning "Network error: Failed to connect to the PowerShell Gallery to check for $ModuleName updates. Please check your internet connection. Error: $($_.Exception.Message)"
-    } catch [Microsoft.PowerShell.Commands.ModuleNotFoundException] {
-        # Catch if Find-Module specifically fails to find the module
-        Write-Warning "'$ModuleName' not found on the PowerShell Gallery (PSGallery). Cannot check for updates."
-    } catch [Microsoft.PowerShell.PSResourceGet.UtilClasses.ResourceNotFoundException] {
-        # Catch if Find-PSResource specifically fails to find the module
-        Write-Warning "'$ModuleName' not found on the PowerShell Gallery (PSGallery). Cannot check for updates."
     } catch {
-        # Catch any other errors during Find-Module or version comparison
+        # Catch any other errors, such as the module not being found. Do not catch a type from another
+        # module by name: if that type is not loaded, resolving it throws and aborts the caller
         Write-Warning "An error occurred while checking for $ModuleName updates on the PowerShell Gallery: $($_.Exception.Message)"
     }
 }

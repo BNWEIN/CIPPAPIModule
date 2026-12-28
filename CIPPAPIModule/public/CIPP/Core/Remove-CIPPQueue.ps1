@@ -1,32 +1,35 @@
 <#
 .SYNOPSIS
-Removes an item from the CIPP queue.
+Clears the whole CIPP queue history.
 
 .DESCRIPTION
-The Remove-CIPPQueue function removes a specified item from the CIPP queue system.
-
-.PARAMETER QueueId
-Specifies the ID of the queue item to remove.
+The Remove-CIPPQueue function deletes every queue entry and all task records, for all tenants.
+The CIPP API cannot remove a single entry. You are asked to confirm before anything is deleted.
 
 .EXAMPLE
-Remove-CIPPQueue -QueueId "12345678-1234-1234-1234-1234567890AB"
-Removes the specified item from the CIPP queue.
+Remove-CIPPQueue
+Clears the whole queue history after you confirm.
+
+.EXAMPLE
+Remove-CIPPQueue -Confirm:$false
+Clears the whole queue history without asking, for use in scripts.
 
 .NOTES
 Requires appropriate permissions to manage queue items.
 #>
 
 function Remove-CIPPQueue {
-    [CmdletBinding()]
-    param (
-        [Parameter(Mandatory = $true)]
-        [string]$QueueId
-    )
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param ()
 
-    Write-Verbose "Removing queue item $QueueId"
+    # In a process block, so that piped input, which cannot be bound, never clears the history
+    process {
+        if ($PSCmdlet.ShouldProcess('All queue entries and task records, for all tenants', 'Clear queue history')) {
+            Write-Verbose 'Clearing the queue history'
 
-    $endpoint = '/api/RemoveCippQueue'
-    $body = @{}
+            $endpoint = '/api/RemoveCippQueue'
 
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Body $body -Method Post
+            Invoke-CIPPRestMethod -Endpoint $endpoint -Method POST
+        }
+    }
 }

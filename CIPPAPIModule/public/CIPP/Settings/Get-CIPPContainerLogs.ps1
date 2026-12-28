@@ -3,22 +3,23 @@
     Retrieves container logs for the CIPP backend process.
 
 .DESCRIPTION
-    Retrieves data from the CIPP API endpoint /api/ListContainerLogs.
+    Retrieves data from the CIPP API endpoint /api/ListContainerLogs. Only the parameters you pass are sent,
+    so the backend defaults apply to the rest.
 
 .PARAMETER File
     The File value sent to the CIPP API.
 
 .PARAMETER Action
-    The Action value sent to the CIPP API.
+    What to do: ReadLog (default server-side), SearchAll, Query, ListFiles or GetInfo.
 
 .PARAMETER Tail
-    The Tail value sent to the CIPP API.
+    Number of lines to return for ReadLog and SearchAll. Defaults to 500 server-side, 0 returns all lines.
 
 .PARAMETER From
     The From value sent to the CIPP API.
 
 .PARAMETER Query
-    The Query value sent to the CIPP API.
+    The log query to run, such as 'where Level == "ERR" | take 100'. Only used with -Action Query.
 
 .PARAMETER Regex
     The Regex value sent to the CIPP API.
@@ -39,7 +40,10 @@
     The To value sent to the CIPP API.
 
 .EXAMPLE
-    Get-CIPPContainerLogs -File '<File>' -Action '<Action>' -Tail '<Tail>' -From '<From>' -Query '<Query>' -Regex '<Regex>' -Search '<Search>' -Level '<Level>' -Exclude '<Exclude>' -SortDesc '<SortDesc>' -To '<To>'
+    Get-CIPPContainerLogs
+
+.EXAMPLE
+    Get-CIPPContainerLogs -Action 'SearchAll' -Search 'timeout' -Level 'ERR' -Tail 100
 #>
 function Get-CIPPContainerLogs {
     [CmdletBinding()]
@@ -82,22 +86,11 @@ function Get-CIPPContainerLogs {
     Write-Verbose 'Retrieving ListContainerLogs from the CIPP API'
 
     $endpoint = '/api/ListContainerLogs'
-    $params = @{
-        File                       = $File
-        Action                     = $Action
-        Tail                       = $Tail
-        From                       = $From
-        Query                      = $Query
-        Regex                      = $Regex
-        Search                     = $Search
-        Level                      = $Level
-        Exclude                    = $Exclude
-        SortDesc                   = $SortDesc.IsPresent
-        To                         = $To
+    # Only bound values are sent: an empty or 0 value would override the backend defaults
+    $params = @{}
+    foreach ($Key in 'File', 'Action', 'Tail', 'From', 'Query', 'Regex', 'Search', 'Level', 'Exclude', 'SortDesc', 'To') {
+        if ($PSBoundParameters.ContainsKey($Key)) { $params[$Key] = $PSBoundParameters[$Key] }
     }
-
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('Query')) { $body['Query'] = $Query }
 
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }
