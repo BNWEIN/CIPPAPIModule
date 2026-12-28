@@ -2,7 +2,8 @@
 ## SYNOPSIS
 Retrieves container logs for the CIPP backend process.
 ## DESCRIPTION
-Retrieves data from the CIPP API endpoint /api/ListContainerLogs.
+Retrieves data from the CIPP API endpoint /api/ListContainerLogs. Only the parameters you pass are sent,
+so the backend defaults apply to the rest.
 # PARAMETERS
 
 ## **-File**
@@ -11,11 +12,11 @@ The File value sent to the CIPP API.
 
   ## **-Action**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-The Action value sent to the CIPP API.
+What to do: ReadLog (default server-side), SearchAll, Query, ListFiles or GetInfo.
 
   ## **-Tail**
 > ![Foo](https://img.shields.io/badge/Type-Int32-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) ![Foo](https://img.shields.io/badge/DefaultValue-0-Blue?color=5547a8)\
-The Tail value sent to the CIPP API.
+Number of lines to return for ReadLog and SearchAll. Defaults to 500 server-side, 0 returns all lines.
 
   ## **-From**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
@@ -23,7 +24,7 @@ The From value sent to the CIPP API.
 
   ## **-Query**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-The Query value sent to the CIPP API.
+The log query to run, such as 'where Level == "ERR" | take 100'. Only used with -Action Query.
 
   ## **-Regex**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
@@ -51,6 +52,10 @@ The To value sent to the CIPP API.
 
  #### EXAMPLE 1
 ```powershell
-Get-CIPPContainerLogs -File '<File>' -Action '<Action>' -Tail '<Tail>' -From '<From>' -Query '<Query>' -Regex '<Regex>' -Search '<Search>' -Level '<Level>' -Exclude '<Exclude>' -SortDesc '<SortDesc>' -To '<To>'
+PS > Get-CIPPContainerLogs
+```
+ #### EXAMPLE 2
+```powershell
+PS > Get-CIPPContainerLogs -Action 'SearchAll' -Search 'timeout' -Level 'ERR' -Tail 100
 ```
 

@@ -31,7 +31,8 @@ function Get-CIPPGraphExplorerPresets {
 
     Write-Verbose "Retrieving Graph Explorer presets"
     
-    $endpoint = '/api/ListGraphExplorerPresets'
+    # Not $endpoint: variable names are case-insensitive, so that would overwrite the Endpoint parameter
+    $apiEndpoint = '/api/ListGraphExplorerPresets'
     $params = @{}
     
     if ($Endpoint) {
@@ -39,5 +40,5 @@ function Get-CIPPGraphExplorerPresets {
         Write-Verbose "Filtering by endpoint: $Endpoint"
     }
 
-    Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
+    Invoke-CIPPRestMethod -Endpoint $apiEndpoint -Params $params
 }
