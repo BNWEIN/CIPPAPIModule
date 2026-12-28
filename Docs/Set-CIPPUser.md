@@ -35,7 +35,7 @@ The domain of the user.
 
   ## **-AddedAliases**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-Additional aliases for the user.
+Additional aliases for the user, as full email addresses. Separate several with a space. CIPP sets the primary address to the user principal name when it adds aliases.
 
   ## **-CopyFrom**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \

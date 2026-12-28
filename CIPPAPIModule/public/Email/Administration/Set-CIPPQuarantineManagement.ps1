@@ -49,7 +49,7 @@ function Set-CIPPQuarantineManagement {
     $endpoint = '/api/ExecQuarantineManagement'
     $body = @{
         tenantFilter = $CustomerTenantID
-        Identity     = $ID
+        Identity     = $Identity
         AllowSender  = $AllowSender
         Type         = $Type
     }

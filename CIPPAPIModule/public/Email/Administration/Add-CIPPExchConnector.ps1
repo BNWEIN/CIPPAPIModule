@@ -62,9 +62,8 @@ function Add-CIPPExchConnector {
     Write-Verbose "Adding Exchange Connector for tenant $CustomerTenantDefaultDomain"
     $endpoint = '/api/AddExConnector'
     $body = @{
-        PowerShellCommand               = $TemplateJson
-        "Select_$CustomerTenantID"      = $CustomerTenantDefaultDomain
-        TemplateList                    = $Template.guid
+        PowerShellCommand = $TemplateJson
+        selectedTenants   = @(@{ value = $CustomerTenantDefaultDomain })
     }
     
     Invoke-CIPPRestMethod -Endpoint $endpoint -Body $body -Method POST
