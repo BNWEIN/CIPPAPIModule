@@ -8,9 +8,6 @@ The Get-CIPPCustomRole function retrieves custom roles for a specific customer i
 .EXAMPLE
 Get-CIPPCustomRole
 Retrieves the custom roles for the customer.
-
-.NOTES
-Requires appropriate permissions to access custom role information.
 #>
 
 function Get-CIPPCustomRole {

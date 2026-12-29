@@ -17,9 +17,6 @@
     
     Restores the specified deleted user in the Contoso tenant.
 
-.NOTES
-    This function requires appropriate permissions to restore deleted users in the specified tenant.
-
 .LINK
     https://cipp.app/
 

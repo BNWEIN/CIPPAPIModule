@@ -11,9 +11,6 @@ Specifies the ID of the customer tenant where the operation will be performed. T
 .EXAMPLE
 Get-CIPPCSPLicenses -CustomerTenantID "12345678-1234-1234-1234-1234567890AB"
 Retrieves CSP license information for the specified tenant.
-
-.NOTES
-Requires appropriate permissions to view CSP license information.
 #>
 
 function Get-CIPPCSPLicenses {

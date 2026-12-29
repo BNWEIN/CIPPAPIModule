@@ -14,9 +14,6 @@ Specifies the ID of the allow/block list entry to remove.
 .EXAMPLE
 Remove-CIPPTenantAllowBlockList -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -EntryId "98765432-4321-4321-4321-BA0987654321"
 Removes the specified entry from the tenant's allow/block list.
-
-.NOTES
-Requires appropriate permissions to manage tenant allow/block lists.
 #>
 
 function Remove-CIPPTenantAllowBlockList {

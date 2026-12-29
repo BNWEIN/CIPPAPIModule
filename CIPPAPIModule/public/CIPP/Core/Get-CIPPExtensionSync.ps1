@@ -8,9 +8,6 @@ The Get-CIPPExtensionSync function retrieves extension sync information for a sp
 .EXAMPLE
 Get-CIPPExtensionSync
 Retrieves the extension sync information for the customer.
-
-.NOTES
-Requires appropriate permissions to access extension sync information.
 #>
 
 function Get-CIPPExtensionSync {

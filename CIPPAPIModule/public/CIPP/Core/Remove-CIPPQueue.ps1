@@ -13,9 +13,6 @@ Clears the whole queue history after you confirm.
 .EXAMPLE
 Remove-CIPPQueue -Confirm:$false
 Clears the whole queue history without asking, for use in scripts.
-
-.NOTES
-Requires appropriate permissions to manage queue items.
 #>
 
 function Remove-CIPPQueue {

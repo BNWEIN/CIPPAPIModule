@@ -29,9 +29,6 @@ Retrieves the audit log searches for the customer with the tenant ID "7ced1621-b
 .EXAMPLE
 Get-CIPPAuditLogSearches -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -SearchId "12345" -Type "SearchResults"
 Retrieves the results of the audit log search with ID "12345" for the customer with the tenant ID "7ced1621-b8f7-4231-868c-bc6b1a2f1778".
-
-.NOTES
-Requires appropriate permissions to access audit log information.
 #>
 
 function Get-CIPPAuditLogSearches {

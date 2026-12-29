@@ -14,9 +14,6 @@ Specifies the ID of the application to remove from the queue.
 .EXAMPLE
 Remove-CIPPQueuedApp -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -ApplicationId "98765432-4321-4321-4321-BA0987654321"
 Removes the specified application from the CIPP application queue for the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage application deployments.
 #>
 
 function Remove-CIPPQueuedApp {

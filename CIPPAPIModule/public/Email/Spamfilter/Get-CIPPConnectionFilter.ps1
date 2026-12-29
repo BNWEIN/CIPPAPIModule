@@ -12,9 +12,6 @@ Specifies the ID of the customer tenant. This parameter is mandatory.
 .EXAMPLE
 Get-CIPPConnectionFilter -CustomerTenantID "contoso.onmicrosoft.com"
 Retrieves all connection filter policies for the specified tenant.
-
-.NOTES
-This function requires appropriate Exchange Online permissions through the CIPP API.
 #>
 
 function Get-CIPPConnectionFilter {

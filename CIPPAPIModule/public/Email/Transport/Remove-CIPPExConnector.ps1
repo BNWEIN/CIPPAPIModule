@@ -21,9 +21,6 @@ Removes the specified Receive connector from the specified tenant.
 .EXAMPLE
 Remove-CIPPExConnector -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -ConnectorGuid "98765432-4321-4321-4321-BA0987654321" -ConnectorType "Send"
 Removes the specified Send connector from the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage Exchange connectors.
 #>
 
 function Remove-CIPPExConnector {

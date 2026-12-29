@@ -20,9 +20,6 @@ Initializes a OneDrive personal site for the user john.doe@contoso.onmicrosoft.c
 Initialize-CIPPUserOneDrive -CustomerTenantID "7a90b7e8-5f9a-4c3d-8b2e-1a3f5c7d9e2b" -UserPrincipalName "jane.smith@contoso.com"
 
 Initializes a OneDrive personal site for the user jane.smith@contoso.com using the tenant GUID.
-
-.NOTES
-This function requires appropriate permissions to provision SharePoint Online personal sites.
 #>
 
 function Initialize-CIPPUserOneDrive {

@@ -18,9 +18,6 @@ Retrieves CSP SKU information for the specified tenant.
 .EXAMPLE
 Get-CIPPCSPSku -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -CurrentSkuOnly
 Retrieves the current CSP subscriptions of the specified tenant.
-
-.NOTES
-Requires appropriate permissions to view CSP SKU information.
 #>
 
 function Get-CIPPCSPSku {

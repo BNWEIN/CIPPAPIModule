@@ -11,9 +11,6 @@ Specifies the ID of the customer tenant where the operation will be performed. T
 .EXAMPLE
 Get-CIPPBreachesTenant -CustomerTenantID "12345678-1234-1234-1234-1234567890AB"
 Retrieves breach information for all accounts in the specified tenant.
-
-.NOTES
-Requires appropriate permissions to view security breach information.
 #>
 
 function Get-CIPPBreachesTenant {

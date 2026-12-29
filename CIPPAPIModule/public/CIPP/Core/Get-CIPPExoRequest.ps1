@@ -48,9 +48,6 @@ Runs the cmdlet anchored on the system mailbox.
 .EXAMPLE
 Get-CIPPExoRequest -CustomerTenantID "7ced1621-b8f7-4231-868c-bc6b1a2f1778" -AvailableCmdlets -Compliance -AsApp
 Lists the Security & Compliance cmdlets available to the application.
-
-.NOTES
-Requires appropriate permissions to access Exo request information.
 #>
 
 function Get-CIPPExoRequest {

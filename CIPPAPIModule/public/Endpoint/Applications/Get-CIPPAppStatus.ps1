@@ -11,9 +11,6 @@ Specifies the ID of the customer tenant where the operation will be performed. T
 .EXAMPLE
 Get-CIPPAppStatus -CustomerTenantID "12345678-1234-1234-1234-1234567890AB"
 Retrieves the status of application deployments for the specified tenant.
-
-.NOTES
-Requires appropriate permissions to view application status information.
 #>
 
 function Get-CIPPAppStatus {

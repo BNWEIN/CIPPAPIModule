@@ -8,9 +8,6 @@ The Get-CIPPApplicationQueue function retrieves a list of applications from the 
 .EXAMPLE
 Get-CIPPApplicationQueue
 Retrieves the applications from the queue for the customer with the tenant ID "7ced1621-b8f7-4231-868c-bc6b1a2f1778".
-
-.NOTES
-Requires appropriate permissions to access queue information.
 #>
 
 function Get-CIPPApplicationQueue {

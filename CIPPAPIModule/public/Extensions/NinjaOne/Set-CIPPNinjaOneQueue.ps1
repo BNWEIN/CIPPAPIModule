@@ -14,9 +14,6 @@ Specifies the operation to perform with NinjaOne integration.
 .EXAMPLE
 Set-CIPPNinjaOneQueue -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -Operation "Sync"
 Queues a sync operation for NinjaOne integration for the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage NinjaOne integration.
 #>
 
 function Set-CIPPNinjaOneQueue {

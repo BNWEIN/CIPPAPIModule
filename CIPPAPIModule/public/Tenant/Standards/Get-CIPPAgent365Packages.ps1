@@ -33,9 +33,5 @@ function Get-CIPPAgent365Packages {
         tenantFilter               = $CustomerTenantID
     }
 
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('Filter')) { $body['Filter'] = $Filter }
-    $body['tenantFilter'] = $CustomerTenantID
-
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

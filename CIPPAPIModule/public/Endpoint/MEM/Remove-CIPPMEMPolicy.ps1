@@ -17,9 +17,6 @@ Specifies the URL name for the policy type in the Graph API (e.g., 'configuratio
 .EXAMPLE
 Remove-CIPPMEMPolicy -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -PolicyId "98765432-4321-4321-4321-BA0987654321" -UrlName "configurationPolicies"
 Removes the specified configuration policy from the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage Microsoft Endpoint Manager policies.
 #>
 
 function Remove-CIPPMEMPolicy {

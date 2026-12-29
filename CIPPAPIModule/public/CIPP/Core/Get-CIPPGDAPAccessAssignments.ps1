@@ -18,9 +18,6 @@ Retrieves the GDAP access assignments with the given assignment ID "12345".
 .EXAMPLE
 Get-CIPPGDAPAccessAssignments -Id "12345" -PartnerTenantId "11111111-2222-3333-4444-555555555555"
 Retrieves the access assignments of a relationship owned by a secondary partner tenant.
-
-.NOTES
-Requires appropriate permissions to access GDAP access assignments.
 #>
 
 function Get-CIPPGDAPAccessAssignments {

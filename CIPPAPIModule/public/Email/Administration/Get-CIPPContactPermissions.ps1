@@ -15,9 +15,6 @@ Specifies the user ID (UPN or email address) of the mailbox owner. This paramete
 .EXAMPLE
 Get-CIPPContactPermissions -CustomerTenantID "contoso.onmicrosoft.com" -UserID "john.doe@contoso.com"
 Retrieves contact folder permissions for the specified user's mailbox.
-
-.NOTES
-This function requires appropriate Exchange Online permissions through the CIPP API.
 #>
 
 function Get-CIPPContactPermissions {

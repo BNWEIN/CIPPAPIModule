@@ -28,9 +28,6 @@
 .EXAMPLE
     PS> Get-CIPPCustomVariables -CustomerTenantID "12345678-1234-1234-1234-1234567890ab" -IncludeGlobal
     Retrieves the tenant's variables plus the inherited global ones.
-
-.NOTES
-    This function requires appropriate permissions to access the CIPP API.
 #>
 function Get-CIPPCustomVariables {
     [CmdletBinding()]

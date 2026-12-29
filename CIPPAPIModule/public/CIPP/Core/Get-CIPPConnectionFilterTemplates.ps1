@@ -8,9 +8,6 @@ The Get-CIPPConnectionFilterTemplates function retrieves the saved Exchange Onli
 .EXAMPLE
 Get-CIPPConnectionFilterTemplates
 Retrieves all connection filter templates.
-
-.NOTES
-Requires appropriate permissions to access connection filter templates.
 #>
 
 function Get-CIPPConnectionFilterTemplates {
