@@ -30,7 +30,7 @@ The domain of the user.
 Additional aliases for the user.
 
 .PARAMETER CopyFrom
-Specifies the user to copy settings from.
+The ID of the user to copy group memberships from.
 
 .PARAMETER UsageLocation
 The usage location of the user.
@@ -165,7 +165,7 @@ function Add-CIPPUser {
             addedFields  = @{}
         }
         AddedAliases   = $AddedAliases
-        CopyFrom       = $CopyFrom
+        copyFrom       = @{ value = $CopyFrom }
         Usagelocation  = @{
             value = $UsageLocation
             label = $UsageLocation
