@@ -82,7 +82,8 @@ function Invoke-CIPPRestMethod {
         Method      = $Method
         Headers     = $Headers
         ContentType = $ContentType
-        Body        = $BodyJson
+        # Bytes, because PowerShell before 7.4 does not send a JSON string as UTF-8
+        Body        = [System.Text.Encoding]::UTF8.GetBytes($BodyJson)
     }
     Write-Verbose "$Method [ $($UriBuilder.ToString()) ]"
     
