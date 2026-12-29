@@ -39,7 +39,7 @@ Additional aliases for the user.
 
   ## **-CopyFrom**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-FALSE-Green?) \
-Specifies the user to copy settings from.
+The ID of the user to copy group memberships from.
 
   ## **-UsageLocation**
 > ![Foo](https://img.shields.io/badge/Type-String-Blue?) ![Foo](https://img.shields.io/badge/Mandatory-TRUE-Red?) \
