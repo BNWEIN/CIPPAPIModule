@@ -71,7 +71,10 @@ function Set-CIPPMEMPolicy {
         displayname = $DisplayName
         description = $Description
     }
-    if ($AssignTo) { $body.Assignto = $AssignTo }
+    if ($AssignTo) {
+        # The API puts this value into Graph's type name (allDevicesAssignmentTarget), and ValidateSet accepts any casing
+        $body.Assignto = [string]('allLicensedUsers', 'allDevices', 'allDevicesAndUsers' -eq $AssignTo)
+    }
 
     Invoke-CIPPRestMethod -Endpoint $Endpoint -Body $body -Method 'POST'
 
