@@ -154,6 +154,7 @@ function Add-CIPPUser {
     $body = @{
         tenantFilter   = $CustomerTenantID
         displayName    = $DisplayName
+        username       = $UserName
         mailNickname   = $UserName
         Autopassword   = $AutoPassword
         givenName      = $FirstName
