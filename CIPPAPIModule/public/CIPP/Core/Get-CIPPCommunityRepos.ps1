@@ -15,9 +15,6 @@ Retrieves the community repositories
 .EXAMPLE
 Get-CIPPCommunityRepos -WriteAccess
 Retrieves only the community repositories CIPP can write to.
-
-.NOTES
-Requires appropriate permissions to access repository information.
 #>
 
 function Get-CIPPCommunityRepos {

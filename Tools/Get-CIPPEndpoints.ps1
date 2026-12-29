@@ -43,6 +43,8 @@ $IgnoredEndpoints = @(
     'ExecGraphRequestProfile' # Developer tooling, nothing in the frontend calls it
     'ListGraphSchema' # Developer tooling, nothing in the frontend calls it
     'ListCippDocs' # Developer tooling, nothing in the frontend calls it
+    'ListEmptyResults' # Test stub, always returns an empty array
+    'ListGenericTestFunction' # Test stub
 )
 
 # One entry per /api/<Name> path in the spec, minus the ignored ones

@@ -33,9 +33,5 @@ function Get-CIPPSensitiveInfoTypeRulePackage {
         RulePackId                 = $RulePackID
     }
 
-    $body = @{}
-    $body['tenantFilter'] = $CustomerTenantID
-    if ($PSBoundParameters.ContainsKey('RulePackID')) { $body['RulePackId'] = $RulePackID }
-
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

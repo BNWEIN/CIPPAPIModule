@@ -14,9 +14,6 @@ Specifies the name of the spam filter rule and policy to remove.
 .EXAMPLE
 Remove-CIPPSpamFilter -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -Name "Block Spam Policy"
 Removes the specified spam filter rule and policy from the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage Exchange spam filter rules and policies.
 #>
 
 function Remove-CIPPSpamFilter {

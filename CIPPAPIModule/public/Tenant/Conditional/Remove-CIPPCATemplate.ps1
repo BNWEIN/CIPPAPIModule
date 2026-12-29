@@ -14,9 +14,6 @@ Specifies the ID of the Conditional Access template to remove.
 .EXAMPLE
 Remove-CIPPCATemplate -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -TemplateId "98765432-4321-4321-4321-BA0987654321"
 Removes the specified Conditional Access template from the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage Conditional Access templates.
 #>
 
 function Remove-CIPPCATemplate {

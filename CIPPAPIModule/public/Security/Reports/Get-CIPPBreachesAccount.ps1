@@ -15,9 +15,6 @@ Retrieves breach information for the specified account.
 .EXAMPLE
 Get-CIPPBreachesAccount -AccountOrDomain "contoso.com"
 Retrieves breach information for the specified domain.
-
-.NOTES
-Requires appropriate permissions to view security breach information.
 #>
 
 function Get-CIPPBreachesAccount {

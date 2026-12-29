@@ -14,9 +14,6 @@ Specifies the ID of the Conditional Access Policy to remove.
 .EXAMPLE
 Remove-CIPPCAPolicy -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -PolicyId "98765432-4321-4321-4321-BA0987654321"
 Removes the specified Conditional Access Policy from the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage Conditional Access Policies.
 #>
 
 function Remove-CIPPCAPolicy {

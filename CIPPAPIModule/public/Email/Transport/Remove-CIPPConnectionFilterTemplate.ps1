@@ -11,9 +11,6 @@ Specifies the ID of the Connection Filter Template to remove.
 .EXAMPLE
 Remove-CIPPConnectionFilterTemplate -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -TemplateId "98765432-4321-4321-4321-BA0987654321"
 Removes the Connection Filter Template with the specified ID from the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage Exchange Connection Filter Templates.
 #>
 
 function Remove-CIPPConnectionFilterTemplate {

@@ -26,8 +26,5 @@ function Get-CIPPSharePointSharing {
         tenantFilter               = $CustomerTenantID
     }
 
-    $body = @{}
-    $body['tenantFilter'] = $CustomerTenantID
-
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

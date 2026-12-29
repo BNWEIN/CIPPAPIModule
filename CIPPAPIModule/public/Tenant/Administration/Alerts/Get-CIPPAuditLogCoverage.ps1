@@ -47,11 +47,5 @@ function Get-CIPPAuditLogCoverage {
         StartDate                  = $StartDate
     }
 
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('RelativeTime')) { $body['RelativeTime'] = $RelativeTime }
-    if ($PSBoundParameters.ContainsKey('EndDate')) { $body['EndDate'] = $EndDate }
-    $body['tenantFilter'] = $CustomerTenantID
-    if ($PSBoundParameters.ContainsKey('StartDate')) { $body['StartDate'] = $StartDate }
-
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

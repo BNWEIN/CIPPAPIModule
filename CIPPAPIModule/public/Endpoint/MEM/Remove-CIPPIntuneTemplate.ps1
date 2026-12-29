@@ -14,9 +14,6 @@ Specifies the ID of the Intune template to remove.
 .EXAMPLE
 Remove-CIPPIntuneTemplate -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -TemplateId "98765432-4321-4321-4321-BA0987654321"
 Removes the specified Intune template from the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage Intune templates.
 #>
 
 function Remove-CIPPIntuneTemplate {

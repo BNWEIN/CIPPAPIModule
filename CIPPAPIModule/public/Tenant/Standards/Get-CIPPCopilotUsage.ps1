@@ -40,10 +40,5 @@ function Get-CIPPCopilotUsage {
         Type                       = $Type
     }
 
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('Period')) { $body['period'] = $Period }
-    $body['tenantFilter'] = $CustomerTenantID
-    if ($PSBoundParameters.ContainsKey('Type')) { $body['Type'] = $Type }
-
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

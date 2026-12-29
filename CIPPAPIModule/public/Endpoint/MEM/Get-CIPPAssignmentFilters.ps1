@@ -27,9 +27,6 @@ When specified, retrieves the assignment filter list from the CIPP report databa
 .EXAMPLE
 Get-CIPPAssignmentFilters -CustomerTenantID "contoso.onmicrosoft.com" -UseReportDB
 Retrieves the cached assignment filter list for the specified tenant from the report database.
-
-.NOTES
-This function requires appropriate permissions to access Microsoft Endpoint Manager data through the CIPP API.
 #>
 
 function Get-CIPPAssignmentFilters {

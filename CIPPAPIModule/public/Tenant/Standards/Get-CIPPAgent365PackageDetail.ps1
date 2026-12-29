@@ -33,9 +33,5 @@ function Get-CIPPAgent365PackageDetail {
         tenantFilter               = $CustomerTenantID
     }
 
-    $body = @{}
-    $body['id'] = $ID
-    $body['tenantFilter'] = $CustomerTenantID
-
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }

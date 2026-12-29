@@ -26,13 +26,13 @@ function New-MarkdownHelpPathTree {
     $GeneratedCmdletSection = ''
     foreach ($Folder in $Folders) {
         $GeneratedCmdletSection = $GeneratedCmdletSection + ("`n## {0}" -f $Folder.BaseName)
-        $Items = Get-ChildItem -Path $Folder -Recurse
+        $Items = @(Get-ChildItem -Path $Folder -Recurse -Directory) + @(Get-ChildItem -Path $Folder -File)
         foreach ($Item in $Items) {
             if ($item.Extension -eq '.ps1') {
                 $GeneratedCmdletSection = $GeneratedCmdletSection + ("`n- [{0}](./Docs/{1}.md)" -f $Item.BaseName, $Item.BaseName)
             } else {
                 $GeneratedCmdletSection = $GeneratedCmdletSection + ("`n- {0}" -f $Item.BaseName)
-                $Item | Get-ChildItem | ForEach-Object {
+                $Item | Get-ChildItem -File | ForEach-Object {
                     $GeneratedCmdletSection = $GeneratedCmdletSection + ("`n  - [{0}](./Docs/{1}.md)" -f $_.BaseName, $_.BaseName)
                 }
             }

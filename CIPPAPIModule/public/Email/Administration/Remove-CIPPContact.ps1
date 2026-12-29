@@ -14,9 +14,6 @@ Specifies the GUID of the mail contact to remove.
 .EXAMPLE
 Remove-CIPPContact -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -ContactGuid "98765432-4321-4321-4321-BA0987654321"
 Removes the mail contact with the specified GUID from the specified tenant.
-
-.NOTES
-Requires appropriate permissions to manage Exchange contacts.
 #>
 
 function Remove-CIPPContact {

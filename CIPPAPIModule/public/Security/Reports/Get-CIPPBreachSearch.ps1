@@ -11,9 +11,6 @@ Specifies the ID of the customer tenant where the operation will be performed. T
 .EXAMPLE
 Get-CIPPBreachSearch -CustomerTenantID "12345678-1234-1234-1234-1234567890AB"
 Queues a breach search for the specified tenant.
-
-.NOTES
-Requires appropriate permissions to access security breach information.
 #>
 
 function Get-CIPPBreachSearch {

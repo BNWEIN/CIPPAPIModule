@@ -18,9 +18,6 @@ Retrieves all queue items for the specified tenant.
 .EXAMPLE
 Get-CIPPQueue -CustomerTenantID "12345678-1234-1234-1234-1234567890AB" -QueueType "Applications"
 Retrieves application-related queue items for the specified tenant.
-
-.NOTES
-Requires appropriate permissions to access queue information.
 #>
 
 function Get-CIPPQueue {

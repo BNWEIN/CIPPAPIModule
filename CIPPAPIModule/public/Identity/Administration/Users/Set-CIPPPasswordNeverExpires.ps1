@@ -26,9 +26,6 @@ Sets the password policy for john.doe@contoso.com to never expire.
 Set-CIPPPasswordNeverExpires -CustomerTenantID "contoso.onmicrosoft.com" -UserId "12345678-1234-1234-1234-123456789abc" -UserPrincipalName "jane.smith@contoso.com" -PasswordPolicy "None"
 
 Sets the password policy for jane.smith@contoso.com to expire according to the tenant's default policy.
-
-.NOTES
-This function requires appropriate permissions to modify user password policies in Azure Active Directory.
 #>
 
 function Set-CIPPPasswordNeverExpires {

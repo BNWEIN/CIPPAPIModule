@@ -8,9 +8,6 @@ The Get-CIPPAlertsQueue function retrieves the configured alert rules (audit log
 .EXAMPLE
 Get-CIPPAlertsQueue
 Retrieves the alerts from the queue.
-
-.NOTES
-Requires appropriate permissions to access queue information.
 #>
 
 function Get-CIPPAlertsQueue {

@@ -4,7 +4,10 @@ function Export-HelpDocs {
         [string]$OutputPath = '.\Docs'
     )
 
-    $Commands = Get-Command -Module $ModuleName
+    # The built .psm1 also exports aliases and private functions, only public functions get a page
+    $PublicFunctions = (Get-ChildItem .\CIPPAPIModule\public -Recurse -Filter *.ps1).BaseName
+    $Commands = Get-Command -Module $ModuleName -CommandType Function | Where-Object Name -In $PublicFunctions
+    Remove-Item "$OutputPath\*.md"
     foreach ($command in $Commands) {
         Get-HelpByMarkDown $command.Name > "$OutputPath\$($command.Name).md"
     }

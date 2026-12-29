@@ -40,10 +40,5 @@ function Get-CIPPSiteLibraries {
         SiteUrl                    = $SiteURL
     }
 
-    $body = @{}
-    if ($PSBoundParameters.ContainsKey('SiteID')) { $body['SiteId'] = $SiteID }
-    $body['tenantFilter'] = $CustomerTenantID
-    if ($PSBoundParameters.ContainsKey('SiteURL')) { $body['SiteUrl'] = $SiteURL }
-
     Invoke-CIPPRestMethod -Endpoint $endpoint -Params $params
 }
